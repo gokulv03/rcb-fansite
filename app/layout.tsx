@@ -3,6 +3,7 @@ import { Playfair_Display, Inter, Space_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import BallScrollbar from "@/components/BallScrollbar";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -46,6 +47,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${playfair.variable} ${inter.variable} ${jedar.variable} ${spaceMono.variable} antialiased`}>
         <SmoothScroll />
+        <BallScrollbar />
         {children}
       </body>
     </html>

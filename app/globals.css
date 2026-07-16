@@ -110,6 +110,15 @@ html {
   scrollbar-width: thin;
   scrollbar-color: rgba(200, 16, 46, 0.45) var(--rcb-ink);
 }
+
+/* When the cricket-ball scrollbar is active (fine pointer, desktop width),
+   the native bar retires — BallScrollbar toggles this class on <html>. */
+html.ball-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+html.ball-scrollbar {
+  scrollbar-width: none;
+}
 /* One consistent focus ring, everywhere — replaces the browser default so
    keyboard navigation reads as designed, not as an accessibility afterthought. */
 :focus-visible {
