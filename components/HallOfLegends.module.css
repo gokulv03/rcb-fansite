@@ -1,0 +1,72 @@
+/* Horizontal, drag-scrollable row with no visible scrollbar. */
+.row {
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1rem 0 2rem;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge/IE */
+  cursor: grab;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.row::-webkit-scrollbar {
+  display: none; /* WebKit */
+}
+.row.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+/* Each card lives in its own perspective "scene". */
+.scene {
+  flex: 0 0 auto;
+  width: 264px;
+  height: 366px;
+  perspective: 1400px;
+  scroll-snap-align: center;
+}
+
+/* The flipping element. Pure CSS 3D flip on hover (and keyboard focus). */
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+.scene:hover .card,
+.scene:focus-visible .card,
+.card:focus-visible {
+  transform: rotateY(180deg);
+}
+
+/* While actively dragging the row, suppress hover flips so cards stay put. */
+.row.dragging .card {
+  transform: none !important;
+  transition: none;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

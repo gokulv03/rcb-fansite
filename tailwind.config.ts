@@ -17,6 +17,12 @@ const config: Config = {
         playfair: ["var(--font-playfair)", "Georgia", "serif"],
         inter: ["var(--font-inter)", "system-ui", "sans-serif"],
       },
+      maxWidth: {
+        // Shared page frame. Stays 1152px on laptops (unchanged), then grows
+        // on large/ultrawide monitors so content never strands in the middle,
+        // capped at 1680px to keep line lengths sane.
+        site: "clamp(1152px, 82vw, 1680px)",
+      },
     },
   },
   plugins: [],

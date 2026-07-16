@@ -1,95 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import EmberCanvas from "./EmberCanvas";
-
-// "Ee Sala" line 1 - cream white; "Cup " cream, "Namde" gold - climactic payoff
-const CREAM = "#F5F0E8";
-const GOLD = "#F5C518";
-
-interface CharDef {
-  char: string;
-  color: string;
-}
-
-const LINE_1: CharDef[] = "Ee Sala".split("").map((c) => ({ char: c, color: CREAM }));
-const LINE_2: CharDef[] = [
-  ...("Cup ").split("").map((c) => ({ char: c, color: CREAM })),
-  ...("Namde").split("").map((c) => ({ char: c, color: GOLD })),
-];
-
-const STAGGER = 0.055;
-const INITIAL_DELAY = 0.35;
-const LINE_1_LEN = LINE_1.length; // 7
-
-const letterVariant = {
-  hidden: {
-    opacity: 0,
-    y: 44,
-    filter: "blur(8px)",
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    filter: "blur(0px)",
-    transition: {
-      duration: 0.75,
-      ease: [0.16, 1, 0.3, 1] as number[],
-    },
-  },
-};
-
-interface LineProps {
-  chars: CharDef[];
-  delayChildren: number;
-  reduced: boolean;
-}
-
-function AnimatedLine({ chars, delayChildren, reduced }: LineProps) {
-  const containerVariant = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: STAGGER,
-        delayChildren,
-      },
-    },
-  };
-
-  if (reduced) {
-    return (
-      <div className="pb-[0.1em]">
-        {chars.map((c, i) => (
-          <span key={i} style={{ display: "inline-block", color: c.color }}>
-            {c.char === " " ? " " : c.char}
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <motion.div
-      variants={containerVariant}
-      initial="hidden"
-      animate="visible"
-      className="pb-[0.1em]"
-    >
-      {chars.map((c, i) => (
-        <motion.span
-          key={i}
-          variants={letterVariant}
-          style={{ display: "inline-block", color: c.color }}
-        >
-          {c.char === " " ? " " : c.char}
-        </motion.span>
-      ))}
-    </motion.div>
-  );
-}
-
-// Accent hairline that fades in after text completes
-const ACCENT_DELAY = INITIAL_DELAY + (LINE_1_LEN + LINE_2.length - 1) * STAGGER + 0.75 + 0.3;
 
 export default function Hero() {
   const reduce = useReducedMotion();
@@ -102,53 +15,126 @@ export default function Hero() {
         className="relative flex min-h-[100dvh] flex-col items-center justify-center overflow-hidden select-none"
         style={{ backgroundColor: "#0A0A0A" }}
       >
-        {/* Maroon undertone radial glow at center */}
+        {/* Optimised hero photo — priority so it loads first (LCP) */}
+        <Image
+          src="/hero.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          style={{ objectFit: "cover", objectPosition: "center", zIndex: 0 }}
+        />
+
+        {/* Photo darkening layer */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "rgba(0, 0, 0, 0.52)" }}
+        />
+
+        {/* Ambient red glow — sole red presence in the background */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 80% 60% at 50% 50%, rgba(30, 2, 2, 0.75) 0%, transparent 70%)",
+              "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(178, 34, 34, 0.05) 0%, transparent 100%)",
           }}
         />
 
-        {/* Edge vignette - deepens the dark corners */}
+        {/* Edge vignette - pure black corners */}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 120% 100% at 50% 50%, transparent 40%, rgba(4, 0, 0, 0.85) 100%)",
+              "radial-gradient(ellipse 120% 100% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.85) 100%)",
           }}
         />
 
-        {/* Main text block */}
-        <div className="relative z-10 flex flex-col items-center gap-0">
-          <div
-            className="font-playfair italic font-black leading-[1.1] tracking-tight text-center"
-            style={{ fontSize: "clamp(3.2rem, 9.5vw, 9rem)" }}
+        {/* Main text */}
+        <div className="relative z-10 flex flex-col items-center px-6">
+          {/* Eyebrow — label alone, no flanking rules */}
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-7"
           >
-            <AnimatedLine
-              chars={LINE_1}
-              delayChildren={INITIAL_DELAY}
-              reduced={!!reduce}
-            />
-            <AnimatedLine
-              chars={LINE_2}
-              delayChildren={INITIAL_DELAY + LINE_1_LEN * STAGGER}
-              reduced={!!reduce}
-            />
-          </div>
+            <span
+              className="font-inter uppercase whitespace-nowrap"
+              style={{
+                fontSize: "clamp(0.6rem, 1.4vw, 0.72rem)",
+                letterSpacing: "0.46em",
+                color: "#F5C518",
+                opacity: 0.82,
+                textShadow: "0 1px 12px rgba(0,0,0,0.9)",
+              }}
+            >
+              Since 2008 · Bengaluru
+            </span>
+          </motion.div>
+
+          {/* Title */}
+          <motion.h1
+            initial={reduce ? false : { opacity: 0, y: 30 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 1.1, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              fontFamily: "var(--font-display), sans-serif",
+              fontSize: "clamp(2.2rem, 7.5vw, 6.5rem)",
+              fontWeight: 400,
+              letterSpacing: "0.16em",
+              lineHeight: 1.1,
+              textTransform: "uppercase",
+              textAlign: "center",
+              margin: 0,
+            }}
+          >
+            <span
+              style={{
+                display: "block",
+                color: "#F5F0E8",
+                textShadow: "0 4px 44px rgba(0,0,0,0.85)",
+              }}
+            >
+              Bold
+            </span>
+            <span
+              style={{
+                display: "block",
+                color: "#C8102E",
+                /* dark shadow guarantees separation from the photo; the faint
+                   crimson halo lifts the word without reading as neon glow */
+                textShadow:
+                  "0 4px 34px rgba(0,0,0,0.85), 0 2px 40px rgba(200,16,46,0.35)",
+              }}
+            >
+              Bloodline
+            </span>
+          </motion.h1>
+
+          {/* Tagline */}
+          <motion.p
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={reduce ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-7 font-inter"
+            style={{
+              fontSize: "clamp(0.72rem, 1.8vw, 0.9rem)",
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: "rgba(245,240,232,0.72)",
+              textShadow: "0 1px 14px rgba(0,0,0,0.9)",
+            }}
+          >
+            Play Bold. Bleed Red &amp; Gold.
+          </motion.p>
         </div>
 
-        {/* Accent hairline - fades in after reveal completes */}
+        {/* Accent hairline */}
         {!reduce && (
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             animate={{ scaleX: 1, opacity: 1 }}
-            transition={{
-              duration: 1.4,
-              delay: ACCENT_DELAY,
-              ease: [0.16, 1, 0.3, 1],
-            }}
+            transition={{ duration: 1.4, delay: 1.6, ease: [0.16, 1, 0.3, 1] }}
             className="absolute bottom-[11%] left-1/2 -translate-x-1/2 h-px w-20"
             style={{
               background:
@@ -157,6 +143,17 @@ export default function Hero() {
             }}
           />
         )}
+
+        {/* Bottom fade — dissolves the photo into the next section */}
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]"
+          style={{
+            height: "38%",
+            background:
+              "linear-gradient(to bottom, transparent 0%, rgba(10,10,10,0.65) 55%, #0A0A0A 100%)",
+          }}
+        />
+
       </section>
     </>
   );

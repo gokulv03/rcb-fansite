@@ -13,17 +13,17 @@ interface Particle {
   colorIndex: number;
 }
 
-// Ember color palette — firebrick through gold to white-hot core
+// Ember color palette — deep crimson through to white-hot core (single-red system)
 const COLORS = [
-  "#B22222",
-  "#CC3300",
-  "#FF4500",
-  "#FF6600",
-  "#FF8C00",
-  "#FFA500",
-  "#F5C518",
-  "#FFD700",
-  "#FFF5CC",
+  "#7A1015",
+  "#C8102E",
+  "#C8102E",
+  "#E04038",
+  "#E04038",
+  "#F2A9A2",
+  "#F5F0E8",
+  "#FFFFFF",
+  "#FFF8F0",
 ];
 
 const MAX_PARTICLES = 350;
@@ -72,6 +72,11 @@ export default function EmberCanvas() {
     let lastX = -9999;
     let lastY = -9999;
 
+    // Embers are a warm/dark-only effect — suppress them over light
+    // (editorial) sections so gold sparks never drift onto cream.
+    const overLight = (x: number, y: number) =>
+      !!document.elementFromPoint(x, y)?.closest('[data-theme="light"]');
+
     const onMouseMove = (e: MouseEvent) => {
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
@@ -79,12 +84,14 @@ export default function EmberCanvas() {
       if (dist < 4) return;
       lastX = e.clientX;
       lastY = e.clientY;
+      if (overLight(e.clientX, e.clientY)) return;
       spawn(e.clientX, e.clientY, Math.min(6, Math.ceil(dist / 8) + 2));
     };
 
     const onTouchMove = (e: TouchEvent) => {
       const t = e.touches[0];
       if (!t) return;
+      if (overLight(t.clientX, t.clientY)) return;
       spawn(t.clientX, t.clientY, 3);
     };
 

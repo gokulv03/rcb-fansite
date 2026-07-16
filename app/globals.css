@@ -2,22 +2,374 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Shared page frame. Defined as plain CSS (not a Tailwind config token) so it
+   hot-reloads reliably without a dev-server restart. Stays 1152px on laptops,
+   grows on large/ultrawide monitors, capped at 1680px so lines stay readable. */
+.max-w-site {
+  max-width: clamp(1152px, 82vw, 1680px);
+}
+
+/* ── Lenis smooth scroll (recommended base styles) ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@font-face {
+  font-family: 'Aquire';
+  src: url('/fonts/Aquire.woff2') format('woff2'),
+       url('/fonts/Aquire.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --rcb-dark: #0a0a0a;
-  --rcb-maroon: #b22222;
-  --rcb-gold: #f5c518;
+  /* OKLCH colour tokens — single-accent system:
+     warm ink, warm paper, one crimson. No gold in UI chrome
+     (gold lives only in the Hero and the trophy photograph). */
+  --rcb-ink: oklch(14% 0.008 60);      /* ≈ #0c0a09 warm near-black */
+  --rcb-crimson: oklch(51% 0.2 20);    /* ≈ #c8102e the one accent */
+  --rcb-paper: oklch(95.5% 0.012 90);  /* ≈ #f5f0e8 warm off-white */
+
+  /* legacy aliases (older utilities reference these names) */
+  --rcb-dark: #0c0a09;
+  --rcb-maroon: #c8102e;
+  --rcb-gold: #c8102e;
   --rcb-cream: #f5f0e8;
 }
 
 html,
 body {
-  background-color: #0a0a0a;
+  background-color: var(--rcb-ink);
   color: var(--rcb-cream);
-  overflow-x: hidden;
+  /* `overflow: clip` (not `hidden`) — hidden turns body into a scroll
+     container, which silently breaks `position: sticky` for every
+     descendant on the page. clip has the same visual effect without
+     establishing that scrolling context. */
+  overflow-x: clip;
 }
 
 /* Prevent FOUC on load */
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Designer defaults most builds skip: real kerning + common ligatures,
+     and let the browser optimise glyph shaping over raw speed. */
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  font-kerning: normal;
+}
+
+/* Every figure on the page is a scoreboard number — lock them to
+   tabular (fixed-width) figures so stats, scores and counters never
+   jitter as digits change. This is the single most "designed" type
+   detail on a stats-heavy page. */
+.tnum,
+[data-nums] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "kern" 1;
+}
+
+/* Custom text selection — crimson, not browser-default blue */
+::selection {
+  background: var(--rcb-crimson);
+  color: #fff;
+}
+
+/* Custom scrollbar (WebKit/Blink) — a thin crimson thread down the page */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--rcb-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 16, 46, 0.45);
+  border-radius: 999px;
+  border: 2px solid var(--rcb-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 16, 46, 0.7);
+}
+/* Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 16, 46, 0.45) var(--rcb-ink);
+}
+/* One consistent focus ring, everywhere — replaces the browser default so
+   keyboard navigation reads as designed, not as an accessibility afterthought. */
+:focus-visible {
+  outline: 2px solid var(--rcb-crimson);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Balanced headline wrapping — stops the big Playfair titles from breaking
+   into a lopsided last line with one orphaned word. Browsers without
+   support just fall back to normal wrapping, so this is purely additive. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+/* Body copy gets the lighter-weight balancer instead — `balance` is capped
+   at ~6 lines by spec and gets expensive beyond that, `pretty` avoids
+   orphans without that cost so it's the right tool for paragraphs. */
+p {
+  text-wrap: pretty;
+}
+
+/* ── Navbar ── (kept in global CSS to avoid inline-<style> hydration issues) */
+.nav-link {
+  position: relative;
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(245, 240, 232, 0.69);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: color 0.22s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: #c8102e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover {
+  color: #f5f0e8;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-burger-line {
+  display: block;
+  height: 1.5px;
+  width: 20px;
+  background: #f5f0e8;
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.nav-mobile {
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+/* ── Footer ── */
+.ft-link {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.82rem;
+  color: rgba(245, 240, 232, 0.7);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+.ft-link:hover {
+  color: #c8102e;
+  padding-left: 4px;
+}
+
+.ft-social {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(245, 240, 232, 0.7);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+.ft-social:hover {
+  color: #0c0a09;
+  background: #c8102e;
+  border-color: #c8102e;
+  transform: translateY(-2px);
+}
+
+.ft-top {
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.85);
+  background: none;
+  border: 1px solid rgba(200, 16, 46, 0.4);
+  border-radius: 2px;
+  padding: 11px 20px;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+.ft-top:hover {
+  background: #c8102e;
+  color: #0c0a09;
+  transform: translateY(-2px);
+}
+
+/* ── Honours (bold editorial, now on a dark page) ── */
+.hon-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f5f0e8;
+  color: #0c0a09;
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 14px 28px;
+  border: 1px solid #f5f0e8;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+.hon-cta:hover {
+  background: transparent;
+  color: #f5f0e8;
+  transform: translateY(-2px);
+}
+
+/* team-sheet row hover (now on a dark page) */
+.sqs-row {
+  transition: background 0.2s ease, padding-left 0.2s ease;
+}
+.sqs-row:hover {
+  background: rgba(245, 240, 232, 0.045);
+  padding-left: 8px;
+}
+
+/* ── The Wait — near-miss timeline nodes ── */
+.thewait-node {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease, box-shadow 0.28s ease;
+}
+.thewait-node:hover {
+  transform: translateY(-4px);
+}
+
+/* ── Squad grid ── */
+.sq-card {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border-radius: 16px;
+  background: radial-gradient(130% 100% at 50% 0%, #161616 0%, #0d0d0d 55%, #0B0908 100%);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.sq-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(200, 16, 46, 0.35);
+  box-shadow: 0 24px 55px -30px rgba(200, 16, 46, 0.4);
+}
+.sq-number {
+  position: absolute;
+  top: 0.12em;
+  right: 0.12em;
+  font-family: var(--font-display), sans-serif;
+  font-size: 3.6rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  opacity: 0.13;
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.sq-card:hover .sq-number {
+  opacity: 0.22;
+}
+.sq-cap {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid;
+  background: rgba(10, 10, 12, 0.5);
+  backdrop-filter: blur(6px);
+}
+.sq-body {
+  position: relative;
+  padding: 18px;
+}
+.sq-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.55rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border: 1px solid;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.sq-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.sq-name {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f5f0e8;
+  margin: 0;
+  line-height: 1.2;
+}
+.sq-jersey {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* ── Chant ticker ── */
+.chant-track {
+  animation: chant-scroll 34s linear infinite;
+}
+@keyframes chant-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chant-track {
+    animation: none;
+  }
 }
