@@ -28,7 +28,7 @@ const WALLPAPERS: Wallpaper[] = [
   { id: 5, label: "Run Machine", ratio: "9:16", image: "/runmachine.jpg", objectPosition: "50% 30%" },
   { id: 6, label: "Maestro", ratio: "16:9", image: "/maestro.jpg", objectPosition: "center" },
   { id: 7, label: "Red & Gold", ratio: "9:16", image: "/redgold.jpg", objectPosition: "50% 30%" },
-  { id: 8, label: "The Fortress", ratio: "16:9", image: "/miniature.png", sticker: true, subject: "M. Chinnaswamy Stadium" },
+  { id: 8, label: "The Fortress", ratio: "16:9", image: "/stadium.png", sticker: true, subject: "M. Chinnaswamy Stadium" },
 ];
 
 function DownloadIcon({ size = 16 }: { size?: number }) {
