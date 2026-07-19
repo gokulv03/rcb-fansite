@@ -14,8 +14,8 @@ const config: Config = {
         "rcb-gold": "#F5C518",
       },
       fontFamily: {
-        playfair: ["var(--font-playfair)", "Georgia", "serif"],
         inter: ["var(--font-inter)", "system-ui", "sans-serif"],
+        impact: ["var(--font-impact)", "Impact", "sans-serif"],
       },
       maxWidth: {
         // Shared page frame. Stays 1152px on laptops (unchanged), then grows

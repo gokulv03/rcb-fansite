@@ -57,7 +57,7 @@ function Stat({
       <SplitFlapNumber
         value={value}
         active={active}
-        className="font-playfair font-normal text-3xl md:text-4xl text-[#F5F0E8]"
+        className="impact text-3xl md:text-4xl text-[#F5F0E8]"
       />
       <div className="leading-tight">
         <span className="block uppercase text-[#C8102E]" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", opacity: 0.6 }}>
@@ -106,7 +106,7 @@ function Chapter({ season }: { season: Season }) {
       {/* faint year watermark for depth */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 select-none font-playfair font-black leading-none text-white/[0.02]"
+        className="impact pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 select-none text-white/[0.02]"
         style={{ fontSize: "clamp(12rem, 34vw, 30rem)" }}
       >
         {season.year}
@@ -135,10 +135,10 @@ function Chapter({ season }: { season: Season }) {
                 </span>
               )}
               <h3
-                className={`font-playfair font-normal leading-none ${
+                className={`impact impact-edge-crimson ${
                   season.champion ? "text-[#F5F0E8]" : "text-[#C8102E]"
                 }`}
-                style={{ fontSize: "clamp(4.5rem, 13vw, 11rem)" }}
+                style={{ fontSize: "clamp(4.8rem, 14vw, 12rem)" }}
               >
                 {season.year}
               </h3>
@@ -302,22 +302,11 @@ export default function SeasonTimeline() {
         className="mx-auto flex min-h-[35vh] max-w-site flex-col justify-center px-6 md:px-10"
         style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
       >
-        <span
-          className="mb-5 inline-block uppercase"
-          style={{
-            fontFamily: "var(--font-mono), Consolas, monospace",
-            fontSize: "0.72rem",
-            letterSpacing: "0.3em",
-            color: "#C8102E",
-          }}
-        >
-          CH.03 · The Summit
-        </span>
         <h2
-          className="font-playfair font-black text-[#F5F0E8]"
-          style={{ fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)", lineHeight: 0.95, letterSpacing: "-0.02em" }}
+          className="impact impact-edge-crimson text-[#F5F0E8]"
+          style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
         >
-          The cup came <span style={{ fontStyle: "italic", color: "#C8102E" }}>home</span>.
+          The cup came <span className="impact-accent" style={{ color: "#C8102E" }}>home</span>.
         </h2>
         <p className="mt-6 max-w-[52ch] font-inter text-[#F5F0E8]/70" style={{ fontSize: "0.875rem", lineHeight: 1.75 }}>
           Eighteen years of almost, then the breakthrough. These are the seasons

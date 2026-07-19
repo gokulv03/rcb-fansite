@@ -1,6 +1,3 @@
-"use client";
-
-import { useState } from "react";
 import { SEASONS, type Season } from "@/lib/seasons";
 
 const CREAM = "#F5F0E8";
@@ -16,16 +13,33 @@ const GRAIN =
 const CLOSE_YEARS = [2009, 2011, 2016, 2021, 2022];
 const CLOSE: Season[] = SEASONS.filter((s) => CLOSE_YEARS.includes(s.year));
 
-const NODE = 84; // circle diameter (px) — connector maths derive from this
+// Clears the 66px fixed navbar with room to breathe.
+const STICK_TOP = 88;
 
+/**
+ * Sticky split.
+ *
+ * The heading locks while the five near-misses scroll past it, then releases
+ * on its own at the section end because a sticky element cannot travel
+ * outside its parent's box. That is the whole mechanism: no JS, no
+ * ScrollTrigger, no pin.
+ *
+ * Which is also why it cannot jitter under Lenis. Lenis animates the real
+ * window scroll position rather than transforming a wrapper, so sticky is
+ * resolved natively by the compositor with nothing to keep in sync. A
+ * JS-driven pin is what introduces lag here, not what prevents it.
+ *
+ * Server component on purpose: there is no client state left in this section.
+ */
 export default function TheWait() {
-  const [year, setYear] = useState(2016); // default: the great what-if
-  const selected = CLOSE.find((s) => s.year === year) ?? CLOSE[0];
-
   return (
     <section
       aria-label="The Wait"
-      className="relative w-full overflow-hidden"
+      // Deliberately NOT overflow-hidden. `hidden` establishes a scroll
+      // container, which then becomes the sticky containing block and
+      // silently disables the sticky child. `clip` contains bleed without
+      // creating one.
+      className="relative w-full overflow-x-clip"
       style={{ backgroundColor: "#0C0A09" }}
     >
       <div
@@ -46,164 +60,166 @@ export default function TheWait() {
           paddingBottom: "min(13vh, 130px)",
         }}
       >
-        {/* chapter marker */}
-        <span
-          className="mb-6 inline-block uppercase"
-          style={{
-            fontFamily: "var(--font-mono), Consolas, monospace",
-            fontSize: "0.72rem",
-            letterSpacing: "0.3em",
-            color: CRIMSON,
-          }}
-        >
-          CH.02 · The Long Wait · 2009-2022
-        </span>
-
-        {/* heading — clean, no gradient */}
-        <h2
-          className="font-playfair font-black"
-          style={{
-            fontSize: "clamp(2.8rem, 7.5vw, 5.6rem)",
-            lineHeight: 0.98,
-            letterSpacing: "-0.02em",
-            color: CREAM,
-          }}
-        >
-          So close, so often.
-        </h2>
-
-        <p
-          className="mt-6 max-w-[46ch]"
-          style={{
-            fontFamily: "var(--font-mono), Consolas, monospace",
-            fontSize: "0.82rem",
-            lineHeight: 1.9,
-            color: `${CREAM}66`,
-          }}
-        >
-          Five times within reach of the cup. Five times it slipped away.
-          Tap a year to relive it.
-        </p>
-
-        {/* ── timeline ── */}
-        <div className="relative mt-20 md:mt-24">
-          {/* connector hairline — desktop only, through the node centres */}
+        {/* items-start is load-bearing. The default `stretch` would size the
+            left column to the full row height, leaving the sticky child no
+            room to travel, and sticky then appears broken for no visible
+            reason. */}
+        <div className="grid grid-cols-1 items-start gap-14 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)] md:gap-20">
+          {/* ── Left: the heading that holds ── */}
           <div
-            aria-hidden
-            className="hidden md:block absolute"
-            style={{
-              top: NODE / 2,
-              left: NODE / 2,
-              right: NODE / 2,
-              height: 1,
-              background:
-                "linear-gradient(90deg, rgba(245,240,232,0) 0%, rgba(245,240,232,0.16) 12%, rgba(245,240,232,0.16) 88%, rgba(245,240,232,0) 100%)",
-            }}
-          />
+            className="md:sticky md:self-start"
+            style={{ top: STICK_TOP }}
+          >
+            <span
+              className="mb-6 inline-block uppercase"
+              style={{
+                fontFamily: "var(--font-mono), Consolas, monospace",
+                fontSize: "0.72rem",
+                letterSpacing: "0.3em",
+                color: CRIMSON,
+              }}
+            >
+              CH.02 · The Long Wait · 2009-2022
+            </span>
 
-          <div className="relative flex flex-col items-center gap-12 md:flex-row md:items-start md:justify-between md:gap-0">
-            {CLOSE.map((s) => {
-              const active = s.year === year;
-              return (
+            <h2
+              className="impact impact-edge-crimson"
+              style={{ fontSize: "clamp(2.8rem, 6.5vw, 5rem)", color: CREAM }}
+            >
+              So close,{" "}
+              <span className="impact-accent" style={{ color: CRIMSON }}>
+                so often
+              </span>
+              .
+            </h2>
+
+            <p
+              className="mt-6 max-w-[38ch]"
+              style={{
+                fontFamily: "var(--font-mono), Consolas, monospace",
+                fontSize: "0.82rem",
+                lineHeight: 1.9,
+                color: `${CREAM}66`,
+              }}
+            >
+              Five times within reach of the cup. Five times it slipped away.
+            </p>
+
+            {/* Tally, so the locked column reports progress rather than just
+                sitting there while the right side moves. */}
+            <div
+              className="mt-10 flex items-baseline gap-3"
+              style={{ borderTop: "2px solid rgba(245,240,232,0.14)", paddingTop: 18 }}
+            >
+              <span
+                data-nums
+                className="impact"
+                style={{ fontSize: "2.6rem", color: CRIMSON, lineHeight: 1 }}
+              >
+                {CLOSE.length}
+              </span>
+              <span
+                className="uppercase"
+                style={{
+                  fontFamily: "var(--font-mono), Consolas, monospace",
+                  fontSize: "0.6rem",
+                  letterSpacing: "0.2em",
+                  color: `${CREAM}59`,
+                }}
+              >
+                near
+                <br />
+                misses
+              </span>
+            </div>
+          </div>
+
+          {/* ── Right: the near-misses, scrolling past ── */}
+          <ol className="flex flex-col">
+            {CLOSE.map((s, i) => (
+              <li
+                key={s.year}
+                className="relative"
+                style={{
+                  // Generous height so the locked heading has real distance to
+                  // hold for; too short and the effect never reads.
+                  minHeight: "clamp(340px, 52vh, 460px)",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  // Ink rule between panels rather than a hairline on every
+                  // row, so the column reads as stacked panels not a table.
+                  borderTop: i === 0 ? "none" : "3px solid rgba(245,240,232,0.1)",
+                  paddingTop: i === 0 ? 0 : "clamp(2rem, 5vw, 3.5rem)",
+                  paddingBottom: "clamp(2rem, 5vw, 3.5rem)",
+                }}
+              >
+                {/* tone deepens with each successive disappointment */}
                 <div
-                  key={s.year}
-                  className="relative z-10 flex flex-col items-center gap-4"
-                >
-                  <button
-                    onClick={() => setYear(s.year)}
-                    aria-pressed={active}
-                    aria-label={`${s.year}, ${s.finish}`}
-                    className="thewait-node"
-                    style={{
-                      width: NODE,
-                      height: NODE,
-                      borderRadius: "50%",
-                      cursor: "pointer",
-                      padding: 0,
-                      background:
-                        "radial-gradient(130% 130% at 50% 18%, #272727 0%, #151515 45%, #0b0b0b 100%)",
-                      border: active
-                        ? `1px solid ${CRIMSON}99`
-                        : "1px solid rgba(245,240,232,0.10)",
-                      boxShadow: active
-                        ? "inset 0 1px 1px rgba(255,255,255,0.14), inset 0 -8px 20px rgba(0,0,0,0.6), 0 14px 34px rgba(0,0,0,0.55), 0 0 30px rgba(200,16,46,0.32)"
-                        : "inset 0 1px 1px rgba(255,255,255,0.12), inset 0 -8px 20px rgba(0,0,0,0.6), 0 14px 34px rgba(0,0,0,0.55)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
+                  aria-hidden
+                  className="tone tone-coarse pointer-events-none absolute inset-0"
+                  style={{
+                    color: `rgba(224,18,53,${0.1 + i * 0.045})`,
+                    WebkitMaskImage:
+                      "linear-gradient(to left, #000 0%, transparent 78%)",
+                    maskImage:
+                      "linear-gradient(to left, #000 0%, transparent 78%)",
+                  }}
+                />
+
+                <div className="relative">
+                  <div className="flex items-baseline gap-5">
                     <span
                       data-nums
+                      className="impact impact-edge-crimson"
                       style={{
-                        fontFamily: "var(--font-mono), Consolas, monospace",
-                        fontSize: "1rem",
-                        letterSpacing: "0.04em",
-                        color: active ? CREAM : `${CREAM}80`,
-                        transition: "color 0.25s ease",
+                        fontSize: "clamp(3.4rem, 9vw, 6.4rem)",
+                        color: CREAM,
+                        lineHeight: 0.85,
                       }}
                     >
                       {s.year}
                     </span>
-                  </button>
+                    <span
+                      className="uppercase"
+                      style={{
+                        fontFamily: "var(--font-mono), Consolas, monospace",
+                        fontSize: "0.72rem",
+                        letterSpacing: "0.24em",
+                        color: CRIMSON,
+                      }}
+                    >
+                      {s.finish}
+                    </span>
+                  </div>
 
-                  {/* stage reached — the depth of the near-miss */}
-                  <span
-                    className="uppercase"
+                  <p
+                    className="mt-6 max-w-[48ch]"
+                    style={{
+                      fontFamily: "var(--font-inter), system-ui, sans-serif",
+                      fontSize: "1.02rem",
+                      lineHeight: 1.75,
+                      color: `${CREAM}B3`,
+                    }}
+                  >
+                    {s.description}
+                  </p>
+
+                  <div
+                    className="mt-6 uppercase"
                     style={{
                       fontFamily: "var(--font-mono), Consolas, monospace",
                       fontSize: "0.6rem",
-                      letterSpacing: "0.16em",
-                      textAlign: "center",
-                      color: active ? `${CREAM}CC` : `${CREAM}40`,
-                      transition: "color 0.25s ease",
+                      letterSpacing: "0.2em",
+                      color: `${CREAM}59`,
                     }}
                   >
-                    {s.result}
-                  </span>
+                    {s.result} · {i + 1} of {CLOSE.length}
+                  </div>
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ── readout for the selected season ── */}
-        <div className="mx-auto mt-20 max-w-xl text-center">
-          <div
-            data-nums
-            className="font-playfair"
-            style={{
-              fontSize: "clamp(2.6rem, 6vw, 3.4rem)",
-              lineHeight: 1,
-              color: CREAM,
-            }}
-          >
-            {selected.year}
-          </div>
-          <div
-            className="mt-3 uppercase"
-            style={{
-              fontFamily: "var(--font-mono), Consolas, monospace",
-              fontSize: "0.72rem",
-              letterSpacing: "0.2em",
-              color: CRIMSON,
-            }}
-          >
-            {selected.finish}
-          </div>
-          <p
-            className="mx-auto mt-6"
-            style={{
-              maxWidth: "48ch",
-              fontFamily: "var(--font-inter), system-ui, sans-serif",
-              fontSize: "0.95rem",
-              lineHeight: 1.8,
-              color: `${CREAM}99`,
-              minHeight: "3.4em",
-            }}
-          >
-            {selected.description}
-          </p>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

@@ -159,7 +159,14 @@ export default function FanMessagesWall() {
       const all = columnsRef.current.flat();
       if (!all.length) return;
       const msg = all[Math.floor(Math.random() * all.length)];
-      setGlowingIds((prev) => new Set([...prev, msg.id]));
+      // Copy-then-add rather than spreading the Set. Spreading needs
+      // downlevelIteration under this tsconfig target, and while the dev
+      // server tolerates the error, `next build` fails on it.
+      setGlowingIds((prev) => {
+        const next = new Set(prev);
+        next.add(msg.id);
+        return next;
+      });
       setTimeout(() => {
         setGlowingIds((prev) => {
           const next = new Set(prev);
@@ -268,22 +275,11 @@ export default function FanMessagesWall() {
           style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
         >
           {/* ── Heading ── */}
-          <span
-            className="mb-5 inline-block uppercase"
-            style={{
-              fontFamily: "var(--font-mono), Consolas, monospace",
-              fontSize: "0.72rem",
-              letterSpacing: "0.3em",
-              color: "#C8102E",
-            }}
-          >
-            CH.08 · The Twelfth Man
-          </span>
           <h2
-            className="font-playfair font-black text-[#F5F0E8]"
-            style={{ fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)", lineHeight: 0.95, letterSpacing: "-0.02em" }}
+            className="impact impact-edge-crimson text-[#F5F0E8]"
+            style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
           >
-            You are the <span style={{ fontStyle: "italic", color: RED }}>difference</span>.
+            You are the <span className="impact-accent" style={{ color: RED }}>difference</span>.
           </h2>
           <p
             className="mt-4 font-inter"

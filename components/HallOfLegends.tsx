@@ -1,7 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./HallOfLegends.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 // RCB career figures are approximate, well-known totals and worth a final
 // verify before any public launch. Quotes are fan-site taglines that capture
@@ -19,7 +23,10 @@ interface Legend {
 const GOLD = "#C8102E";
 const RED = "#C8102E";
 const INK = "#0C0A09";
-const CREAM = "#F5F0E8";
+// Page stock. A shade lighter than the card faces (#F2EBDD -> #E4D8C4) so the
+// panels sit fractionally warmer than the page behind them; the 3px ink edge
+// does the real separating, exactly as it does on a printed page.
+const PAPER = "#F7F1E6";
 
 // Same dusty paper texture used on the Honours and Squad pages.
 const GRAIN =
@@ -91,6 +98,19 @@ const LEGENDS: Legend[] = [
       { label: "Sixes", value: "70+" },
     ],
   },
+  {
+    name: "Dinesh Karthik",
+    jersey: "1",
+    years: "2022 to 2024",
+    border: "red",
+    nickname: "The Saviour",
+    quote: "The game is won in the last over.",
+    stats: [
+      { label: "Matches", value: "60" },
+      { label: "Runs", value: "937" },
+      { label: "Fifties", value: "3" },
+    ],
+  },
 ];
 
 function LegendCard({ legend }: { legend: Legend }) {
@@ -114,11 +134,11 @@ function LegendCard({ legend }: { legend: Legend }) {
           {/* jersey number watermark */}
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-0 flex select-none items-center justify-center font-playfair font-black leading-none"
+            className="impact pointer-events-none absolute inset-0 flex select-none items-center justify-center"
             style={{
-              fontSize: "12rem",
+              fontSize: "13rem",
               color: accent,
-              opacity: 0.1,
+              opacity: 0.12,
             }}
           >
             {legend.jersey}
@@ -131,10 +151,12 @@ function LegendCard({ legend }: { legend: Legend }) {
             >
               No. {legend.jersey}
             </span>
-            <h3 className="font-playfair text-2xl font-normal leading-tight" style={{ color: "#0C0A09" }}>
+            <h3 className="impact text-3xl" style={{ color: "#0C0A09" }}>
               {legend.name}
             </h3>
-            <span className="font-inter" style={{ fontSize: "0.65rem", letterSpacing: "0.1em", color: "rgba(58,42,28,0.5)" }}>
+            {/* was 0.5 alpha, which measured 2.86:1 on the card stock and
+                failed AA for text this small */}
+            <span className="font-inter" style={{ fontSize: "0.65rem", letterSpacing: "0.1em", color: "rgba(58,42,28,0.82)" }}>
               Hover or focus for career stats
             </span>
           </div>
@@ -144,10 +166,7 @@ function LegendCard({ legend }: { legend: Legend }) {
         <div className={`${styles.face} ${styles.back}`} style={faceStyle}>
           <div className="flex h-full flex-col" style={{ padding: "1.9rem" }}>
             <div className="flex items-baseline justify-between">
-              <span
-                className="font-playfair text-xl font-normal"
-                style={{ color: accent }}
-              >
+              <span className="impact text-2xl" style={{ color: accent }}>
                 {legend.nickname}
               </span>
               <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", color: "rgba(58,42,28,0.55)" }}>
@@ -165,14 +184,14 @@ function LegendCard({ legend }: { legend: Legend }) {
                   <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", color: "rgba(58,42,28,0.55)" }}>
                     {s.label}
                   </span>
-                  <span className="font-playfair text-2xl font-normal" style={{ color: "#0C0A09" }}>
+                  <span className="impact text-2xl" style={{ color: "#0C0A09" }}>
                     {s.value}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="mt-auto border-l-2 pl-4 font-playfair italic leading-snug"
+            <p className="mt-auto border-l-2 pl-4 font-inter italic leading-snug"
               style={{ borderColor: accent, fontSize: "0.875rem", lineHeight: 1.75, color: "rgba(38,26,16,0.82)" }}
             >
               {legend.quote}
@@ -186,8 +205,60 @@ function LegendCard({ legend }: { legend: Legend }) {
 
 export default function HallOfLegends() {
   const rowRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const drag = useRef({ down: false, startX: 0, scrollLeft: 0 });
   const [dragging, setDragging] = useState(false);
+  const [panned, setPanned] = useState(false);
+
+  // Pin the spread and read it sideways.
+  //
+  // This is the one section that does not scroll like the rest of the page,
+  // and that is the entire point: a manga spread is read across, not down.
+  // Vertical scroll is converted into horizontal travel while the section
+  // holds the viewport, so the gallery behaves differently rather than
+  // merely looking different.
+  //
+  // Falls back to the existing drag-scroll on narrow viewports (pinning
+  // costs a full screen of height, which phones cannot spare) and under
+  // reduced motion (scroll hijacking is exactly what that setting asks us
+  // not to do).
+  // Decide first, in its own pass. Pinning freezes the section's measured
+  // height into an inline style, so the compressed padding has to be on the
+  // page before the trigger is built or GSAP captures the uncompressed
+  // layout and pins a section taller than the viewport.
+  useEffect(() => {
+    const allowed =
+      window.matchMedia("(min-width: 1024px)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPanned(allowed);
+  }, []);
+
+  useEffect(() => {
+    if (!panned) return;
+    const section = sectionRef.current;
+    const row = rowRef.current;
+    if (!section || !row) return;
+
+    const ctx = gsap.context(() => {
+      const distance = () => Math.max(0, row.scrollWidth - window.innerWidth);
+      gsap.to(row, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          // Scroll length equals the horizontal travel, so the pan finishes
+          // exactly as the pin releases.
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, [panned]);
 
   const onDown = (e: React.MouseEvent) => {
     const el = rowRef.current;
@@ -222,49 +293,87 @@ export default function HallOfLegends() {
   };
 
   return (
+    // The manga page. Everything either side of it is dark, so this is the
+    // one spread that reads as ink on paper rather than light on black.
+    // data-theme="light" is an existing hook: EmberCanvas watches for it and
+    // suppresses the cursor sparks, which are a dark-only effect.
     <section
-      className="relative w-full overflow-hidden"
-      style={{ backgroundColor: INK, color: CREAM }}
+      ref={sectionRef}
+      className="relative w-full"
+      style={{ backgroundColor: PAPER, color: INK }}
+      data-theme="light"
       aria-label="Hall of Legends"
     >
-      {/* film grain — screen blend so it reads on a dark page */}
+      {/* Paper grain. multiply, not screen: screen lightens, which is
+          invisible on stock this pale. */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: GRAIN, backgroundSize: "140px 140px", opacity: 0.05, mixBlendMode: "screen" }}
+        style={{ backgroundImage: GRAIN, backgroundSize: "140px 140px", opacity: 0.16, mixBlendMode: "multiply" }}
       />
 
+      {/* Heavy screentone bleeding off the top edge, the way an inker lays
+          tone into the margin of a page. */}
+      <div
+        aria-hidden
+        className="tone tone-coarse pointer-events-none absolute inset-x-0 top-0 h-56"
+        style={{
+          color: "rgba(12,10,9,0.5)",
+          WebkitMaskImage: "linear-gradient(to bottom, #000, transparent)",
+          maskImage: "linear-gradient(to bottom, #000, transparent)",
+        }}
+      />
+
+      {/* A pinned section has to fit the viewport exactly, so the header
+          gives up its generous padding while the gallery holds the screen. */}
       <div
         className="relative mx-auto max-w-site px-6 md:px-10"
-        style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(6vh, 60px)" }}
+        style={
+          panned
+            ? { paddingTop: "min(7vh, 64px)", paddingBottom: "min(3vh, 28px)" }
+            : { paddingTop: "min(12vh, 120px)", paddingBottom: "min(6vh, 60px)" }
+        }
       >
-        {/* masthead kicker */}
+        {/* masthead rule */}
         <div className="flex items-center gap-4">
-          <span style={{ ...label, color: "#C8102E" }}>CH.05 · The Immortals</span>
-          <span style={{ flex: 1, height: 1, background: "rgba(245,240,232,0.2)" }} />
-          <span style={{ ...label, color: "rgba(245,240,232,0.45)" }}>Est. 2008 · Bengaluru</span>
+          <span style={{ flex: 1, height: 2, background: "rgba(12,10,9,0.38)" }} />
+          <span style={{ ...label, color: "rgba(12,10,9,0.72)" }}>Est. 2008 · Bengaluru</span>
         </div>
 
+        {/* Ink on paper with a single crimson offset: the two-plate look of a
+            slightly misregistered print. A paper-coloured offset was tried
+            first and ghosted the word, because the gap it opened read as a
+            second blurred copy rather than a second plate. */}
         <h2
-          className="mt-10 font-playfair font-black"
-          style={{ fontSize: "clamp(2.8rem, 8vw, 6rem)", lineHeight: 0.95, letterSpacing: "-0.02em", color: CREAM }}
+          className="impact mt-10"
+          style={{
+            fontSize: "clamp(3rem, 8.5vw, 6.4rem)",
+            color: INK,
+            textShadow: `5px 5px 0 ${RED}`,
+          }}
         >
-          Legends of the <span style={{ fontStyle: "italic", color: RED }}>Den</span>.
+          Legends of the{" "}
+          <span style={{ color: RED, textShadow: `5px 5px 0 ${INK}` }}>Den</span>.
         </h2>
-        <p className="mt-6 max-w-[52ch] font-inter" style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "rgba(245,240,232,0.6)" }}>
-          The names that lit up the Chinnaswamy. Drag through the gallery, then
-          hover a card to turn it over.
+        <p className="mt-6 max-w-[52ch] font-inter" style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "rgba(12,10,9,0.66)" }}>
+          {panned
+            ? "The names that lit up the Chinnaswamy. Keep scrolling to read across, then hover a card to turn it over."
+            : "The names that lit up the Chinnaswamy. Drag through the gallery, then hover a card to turn it over."}
         </p>
       </div>
 
-      {/* Drag-scrollable, scrollbar-free row */}
+      {/* When pinned, GSAP owns the horizontal position, so the native
+          overflow scroll and the drag handlers have to stand down or the
+          two fight over the same axis. */}
       <div
         ref={rowRef}
-        className={`${styles.row} ${dragging ? styles.dragging : ""} px-6 md:px-10`}
-        onMouseDown={onDown}
-        onMouseMove={onMove}
-        onMouseUp={endDrag}
-        onMouseLeave={endDrag}
+        className={`${styles.row} ${dragging ? styles.dragging : ""} ${
+          panned ? styles.panned : ""
+        } px-6 md:px-10`}
+        onMouseDown={panned ? undefined : onDown}
+        onMouseMove={panned ? undefined : onMove}
+        onMouseUp={panned ? undefined : endDrag}
+        onMouseLeave={panned ? undefined : endDrag}
       >
         {LEGENDS.map((legend) => (
           <LegendCard key={legend.name} legend={legend} />

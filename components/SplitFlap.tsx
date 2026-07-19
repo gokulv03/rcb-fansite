@@ -63,7 +63,6 @@ export default function SplitFlapNumber({
   className,
 }: SplitFlapNumberProps) {
   const digits = String(value).split("").map(Number);
-  const count = digits.length;
 
   return (
     <span className={className} style={{ display: "inline-flex" }}>

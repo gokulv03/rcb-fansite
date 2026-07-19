@@ -345,10 +345,10 @@ export default function MatchCentre() {
             CH.01 · The Fixtures
           </span>
           <h2
-            className="font-playfair font-black text-[#F5F0E8]"
-            style={{ fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)", lineHeight: 0.95, letterSpacing: "-0.02em" }}
+            className="impact impact-edge-crimson text-[#F5F0E8]"
+            style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
           >
-            What comes <span style={{ fontStyle: "italic", color: RED }}>next</span>.
+            What comes <span className="impact-accent" style={{ color: RED }}>next</span>.
           </h2>
 
           <div className="mt-14 grid gap-16 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-20">
@@ -400,22 +400,20 @@ export default function MatchCentre() {
 
               {/* matchup — pure type, no crests */}
               <h3
-                className="font-playfair font-black"
+                className="impact"
                 style={{
                   marginTop: "1.9rem",
-                  fontSize: "clamp(2.6rem, 6vw, 4.4rem)",
-                  lineHeight: 1.02,
-                  letterSpacing: "-0.02em",
+                  fontSize: "clamp(2.8rem, 6.5vw, 4.8rem)",
                   color: CREAM,
                 }}
               >
                 RCB{" "}
                 <span
+                  className="font-mono"
                   style={{
-                    fontFamily: "var(--font-playfair), Georgia, serif",
-                    fontStyle: "italic",
                     fontWeight: 400,
-                    fontSize: "0.48em",
+                    fontSize: "0.34em",
+                    letterSpacing: "0.14em",
                     color: `${CREAM}40`,
                   }}
                 >

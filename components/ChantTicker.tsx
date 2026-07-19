@@ -19,21 +19,26 @@ function Run() {
       {CHANTS.map((c, i) => (
         <span
           key={i}
-          className="font-playfair"
+          className="impact impact-lean"
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 30,
-            padding: "0 30px",
-            fontStyle: "italic",
-            fontWeight: 700,
-            fontSize: "clamp(1.2rem, 2.6vw, 1.75rem)",
-            color: CREAM,
+            gap: 26,
+            padding: "0 26px",
+            fontSize: "clamp(1.4rem, 3vw, 2.1rem)",
+            // alternating shout: the stand trades the chant back and forth
+            color: i % 2 === 0 ? CREAM : RED,
             whiteSpace: "nowrap",
           }}
         >
           {c}
-          <span style={{ color: i % 2 === 0 ? RED : BRONZE, fontStyle: "normal", fontSize: "0.75em" }}>
+          <span
+            style={{
+              color: i % 2 === 0 ? RED : BRONZE,
+              fontSize: "0.5em",
+              transform: "skewX(7deg)",
+            }}
+          >
             ✦
           </span>
         </span>
@@ -49,12 +54,20 @@ export default function ChantTicker() {
       className="relative w-full overflow-hidden"
       style={{
         background: "#0B0908",
-        borderTop: "1px solid rgba(245,240,232,0.1)",
-        borderBottom: "1px solid rgba(245,240,232,0.1)",
+        borderTop: "3px solid var(--rcb-ink)",
+        borderBottom: "3px solid var(--rcb-ink)",
         whiteSpace: "nowrap",
       }}
     >
-      <div className="chant-track" style={{ display: "inline-flex" }}>
+      {/* motion streaks under the chant, so the band reads as travelling */}
+      <div
+        className="speed-linear pointer-events-none absolute inset-0 z-0"
+        style={{ color: "rgba(224,18,53,0.35)" }}
+      />
+      <div
+        className="chant-track relative z-10"
+        style={{ display: "inline-flex" }}
+      >
         <Run />
         <Run />
       </div>

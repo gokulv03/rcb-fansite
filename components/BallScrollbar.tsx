@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./BallScrollbar.module.css";
+import { scrollToY, scrollToSection } from "@/lib/lenis";
 
 const BALL = 22; // ball diameter, px
 const INSET = 14; // lane inset from viewport top/bottom, matches .lane CSS
@@ -11,8 +12,8 @@ const NAV_OFFSET = 60; // scroll offset under the fixed navbar (same as Navbar)
 const SECTIONS: { label: string; target: string }[] = [
   { label: "Match Centre", target: "Match Centre" },
   { label: "The Wait", target: "The Wait" },
+  { label: "The Final", target: "The Final" },
   { label: "Seasons", target: "RCB season timeline, 2008 to 2026" },
-  { label: "Honours", target: "Honours" },
   { label: "Legends", target: "Hall of Legends" },
   { label: "Squad", target: "Current Squad" },
   { label: "Wallpapers", target: "Wallpapers Vault" },
@@ -197,7 +198,9 @@ export default function BallScrollbar() {
     const ballCenter = clientY - grabOffset;
     const ratio = clamp01((ballCenter - rect.top - INSET - BALL / 2) / travel);
     const max = document.documentElement.scrollHeight - window.innerHeight;
-    window.scrollTo({ top: ratio * max, behavior: "auto" });
+    // immediate: a dragged thumb has to sit under the cursor exactly.
+    // Any interpolation here reads as the ball lagging the pointer.
+    scrollToY(ratio * max, { immediate: true });
   }, []);
 
   const onPointerDown = useCallback(
@@ -253,10 +256,7 @@ export default function BallScrollbar() {
   }, []);
 
   const goToSection = useCallback((target: string) => {
-    const el = document.querySelector(`section[aria-label="${target}"]`);
-    if (!el) return;
-    const y = el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
-    window.scrollTo({ top: y, behavior: "smooth" });
+    scrollToSection(target, { offset: -NAV_OFFSET });
   }, []);
 
   if (!active) return null;
@@ -270,6 +270,8 @@ export default function BallScrollbar() {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}
+      // role="scrollbar" requires naming what it scrolls
+      aria-controls="page-main"
       aria-label="Page scrollbar"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

@@ -3,39 +3,40 @@ import Hero from "@/components/Hero";
 import ChantTicker from "@/components/ChantTicker";
 import MatchCentre from "@/components/MatchCentre";
 import TheWait from "@/components/TheWait";
+import TheFinal from "@/components/TheFinal";
 import SeasonTimeline from "@/components/SeasonTimeline";
-import HonoursShowcase from "@/components/HonoursShowcase";
 import HallOfLegends from "@/components/HallOfLegends";
 import SquadGrid from "@/components/SquadGrid";
 import WallpapersVault from "@/components/WallpapersVault";
 import FanMessagesWall from "@/components/FanMessagesWall";
 import Footer from "@/components/Footer";
-import ViratMode from "@/components/ViratMode";
 import SectionDivider from "@/components/SectionDivider";
 
 export default function Home() {
   return (
-    <main>
+    <main id="page-main">
       <Navbar />
       <Hero />
       <ChantTicker />
       <MatchCentre />
-      <SectionDivider />
+      {/* Gutters alternate lean and steepen toward the title, so the page
+          reads as a sequence of panels rather than a stack of sections. */}
+      <SectionDivider cut="fall" />
       <TheWait />
-      <SectionDivider />
+      {/* The heartbreak pays off immediately into the title. */}
+      <SectionDivider cut="steep" />
+      <TheFinal />
+      <SectionDivider cut="rise" />
       <SeasonTimeline />
-      <SectionDivider />
-      <HonoursShowcase />
-      <SectionDivider />
+      <SectionDivider cut="split" />
       <HallOfLegends />
-      <SectionDivider />
+      <SectionDivider cut="rise" />
       <SquadGrid />
-      <SectionDivider />
+      <SectionDivider cut="shallow" />
       <WallpapersVault />
-      <SectionDivider />
+      <SectionDivider cut="fall" />
       <FanMessagesWall />
       <Footer />
-      <ViratMode />
     </main>
   );
 }

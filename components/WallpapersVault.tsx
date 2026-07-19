@@ -20,14 +20,20 @@ interface Wallpaper {
 
 // Drop an image path into `image` (and set the matching ratio) to publish a
 // slot. `subject` names the frame — defaults to Virat Kohli for the portraits.
+// Order matters. A 9:16 and a 16:9 card can never share a grid row: at equal
+// column width the portrait stands ~1.78x its width tall while the landscape
+// is only ~1.13x, so any mixed row gets sized by the portrait and leaves a
+// hole under the landscape. Grouping the portraits first lets a 4-column
+// grid tile exactly: one row of four phones, then the desktops in 2-column
+// pairs, every row internally uniform.
 const WALLPAPERS: Wallpaper[] = [
   { id: 1, label: "The Chase", ratio: "9:16", image: "/virat.jpg", objectPosition: "50% 30%" },
-  { id: 2, label: "Cover Drive", ratio: "16:9", image: "/coverdrive.jpg", objectPosition: "center" },
   { id: 3, label: "King 18", ratio: "9:16", image: "/king18.jpg", objectPosition: "50% 30%" },
-  { id: 4, label: "The Crest", ratio: "16:9", image: "/RCB.jpg", objectPosition: "center", subject: "Royal Challengers Bengaluru" },
   { id: 5, label: "Run Machine", ratio: "9:16", image: "/runmachine.jpg", objectPosition: "50% 30%" },
-  { id: 6, label: "Maestro", ratio: "16:9", image: "/maestro.jpg", objectPosition: "center" },
   { id: 7, label: "Red & Gold", ratio: "9:16", image: "/redgold.jpg", objectPosition: "50% 30%" },
+  { id: 2, label: "Cover Drive", ratio: "16:9", image: "/coverdrive.jpg", objectPosition: "center" },
+  { id: 4, label: "The Crest", ratio: "16:9", image: "/RCB.jpg", objectPosition: "center", subject: "Royal Challengers Bengaluru" },
+  { id: 6, label: "Maestro", ratio: "16:9", image: "/maestro.jpg", objectPosition: "center" },
   { id: 8, label: "The Fortress", ratio: "16:9", image: "/stadium.png", sticker: true, subject: "M. Chinnaswamy Stadium" },
 ];
 
@@ -84,13 +90,23 @@ export default function WallpapersVault() {
           to   { opacity: 1; }
         }
 
+        /* Fixed column count, not auto-fill. auto-fill lets the track count
+           drift with viewport width, which reshuffles which card lands next
+           to which and reintroduces mixed rows. A fixed count keeps the
+           portrait row and the landscape pairs intact at every breakpoint.
+           No dense packing: order is doing the work instead. */
         .wv-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-          grid-auto-flow: row dense;
+          grid-template-columns: repeat(2, 1fr);
           gap: 16px;
         }
+        @media (min-width: 768px) {
+          .wv-grid { grid-template-columns: repeat(4, 1fr); }
+        }
         .wv-tall { aspect-ratio: 9 / 16; }
+        /* Landscape always occupies two tracks, so at 2 columns it is a full
+           width band and at 4 columns it pairs. Either way its row holds
+           nothing but landscapes. */
         .wv-wide { aspect-ratio: 16 / 9; grid-column: span 2; }
 
         .wv-card {
@@ -215,29 +231,21 @@ export default function WallpapersVault() {
           className="relative mx-auto max-w-site px-6 md:px-10"
           style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
         >
-          {/* ── Heading ── */}
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          {/* ── Heading ──
+              Stacked rather than split. A big left headline with a small
+              paragraph floating in the top right corner has nothing to align
+              to and reads as a layout accident. */}
+          <div>
             <div>
-              <span
-                className="mb-5 inline-block uppercase"
-                style={{
-                  fontFamily: "var(--font-mono), Consolas, monospace",
-                  fontSize: "0.72rem",
-                  letterSpacing: "0.3em",
-                  color: "#C8102E",
-                }}
-              >
-                CH.07 · The Vault
-              </span>
               <h2
-                className="font-playfair font-black text-[#F5F0E8]"
-                style={{ fontSize: "clamp(2.8rem, 7.5vw, 5.8rem)", lineHeight: 0.95, letterSpacing: "-0.02em" }}
+                className="impact impact-edge-crimson text-[#F5F0E8]"
+                style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
               >
-                Wear the <span style={{ fontStyle: "italic", color: "#C8102E" }}>red</span>.
+                Wear the <span className="impact-accent" style={{ color: "#C8102E" }}>red</span>.
               </h2>
             </div>
             <p
-              className="max-w-[30ch] font-inter"
+              className="mt-6 max-w-[46ch] font-inter"
               style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}60` }}
             >
               Red and gold, sized for every screen. Tap a frame to preview and
@@ -297,7 +305,7 @@ export default function WallpapersVault() {
                 return (
                   <div
                     key={card.id}
-                    className={`wv-card wv-live ${ratioClass}`}
+                    className={`wv-card wv-live cel ${ratioClass}`}
                     style={{ animationDelay: `${i * 45}ms` }}
                     onClick={() => setSelectedCard(card)}
                     role="button"

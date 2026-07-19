@@ -1,5 +1,7 @@
 "use client";
 
+import { scrollToY, scrollToSection } from "@/lib/lenis";
+
 const GOLD = "#C8102E";
 const CREAM = "#F5F0E8";
 
@@ -13,13 +15,11 @@ const NAV: { label: string; target: string | null }[] = [
 
 function scrollTo(target: string | null) {
   if (target == null) {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Back to top is a longer journey, so it gets a longer glide.
+    scrollToY(0, { duration: 1.4 });
     return;
   }
-  const el = document.querySelector(`[aria-label="${target}"]`);
-  if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY - 60;
-  window.scrollTo({ top: y, behavior: "smooth" });
+  scrollToSection(target, { offset: -60 });
 }
 
 function Social({ label, href, children }: { label: string; href: string; children: React.ReactNode }) {
@@ -48,10 +48,24 @@ export default function Footer() {
       <div className="mx-auto max-w-site px-6 md:px-10" style={{ paddingTop: "min(10vh, 96px)", paddingBottom: "2.5rem" }}>
         {/* Sign-off */}
         <p
-          className="font-playfair italic"
-          style={{ fontSize: "clamp(2.2rem, 6vw, 4.5rem)", lineHeight: 1.05, color: CREAM }}
+          className="impact impact-edge-crimson"
+          style={{ fontSize: "clamp(2.6rem, 7vw, 5.4rem)", color: CREAM }}
         >
           Ee Sala Cup <span style={{ color: GOLD }}>Namde</span>.
+        </p>
+        {/* the same chant in its own script, closing the loop the hero opened */}
+        <p
+          style={{
+            fontFamily: "var(--font-kannada), sans-serif",
+            fontSize: "clamp(1rem, 2.2vw, 1.4rem)",
+            fontWeight: 700,
+            letterSpacing: "0.04em",
+            color: `${CREAM}59`,
+            marginTop: "0.75rem",
+          }}
+          aria-label="Ee Sala Cup Namde"
+        >
+          ಈ ಸಲ ಕಪ್ ನಮ್ದೇ
         </p>
         <p
           className="mt-4 font-inter"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { scrollToY, scrollToSection } from "@/lib/lenis";
 
 const GOLD = "#C8102E";
 const CREAM = "#F5F0E8";
@@ -31,13 +32,11 @@ export default function Navbar() {
   const go = (target: string | null) => {
     setOpen(false);
     if (target == null) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToY(0, { duration: 1.4 });
       return;
     }
-    const el = document.querySelector(`[aria-label="${target}"]`);
-    if (!el) return;
-    const y = el.getBoundingClientRect().top + window.scrollY - (NAV_H - 6);
-    window.scrollTo({ top: y, behavior: "smooth" });
+    // offset clears the fixed navbar so the section heading isn't tucked under it
+    scrollToSection(target, { offset: -(NAV_H - 6) });
   };
 
   return (

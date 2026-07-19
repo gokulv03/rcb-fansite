@@ -58,8 +58,8 @@ function Row({ player, index }: { player: Player; index: number }) {
         {String(index).padStart(2, "0")}
       </span>
       <span
-        className="font-playfair"
-        style={{ fontSize: "clamp(1.15rem, 2.4vw, 1.6rem)", color: CREAM, lineHeight: 1.1, flex: 1 }}
+        className="impact"
+        style={{ fontSize: "clamp(1.3rem, 2.7vw, 1.85rem)", color: CREAM, flex: 1 }}
       >
         {player.name}
       </span>
@@ -92,20 +92,19 @@ export default function SquadGrid() {
         className="relative mx-auto max-w-site px-6 md:px-10"
         style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
       >
-        {/* Masthead kicker */}
+        {/* Masthead rule */}
         <div className="flex items-center gap-4">
-          <span style={{ ...label, color: "#C8102E" }}>CH.06 · The Team Sheet</span>
-          <span style={{ flex: 1, height: 1, background: "rgba(245,240,232,0.2)" }} />
+          <span style={{ flex: 1, height: 2, background: "rgba(245,240,232,0.2)" }} />
           <span style={{ ...label, color: "rgba(245,240,232,0.45)" }}>IPL 2026</span>
         </div>
 
         {/* Headline + standfirst */}
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
           <h2
-            className="font-playfair font-black"
-            style={{ fontSize: "clamp(2.8rem, 8vw, 6rem)", lineHeight: 0.95, letterSpacing: "-0.02em", color: CREAM }}
+            className="impact impact-edge-crimson"
+            style={{ fontSize: "clamp(3rem, 8.5vw, 6.4rem)", color: CREAM }}
           >
-            The Team <span style={{ fontStyle: "italic", color: RED }}>Sheet</span>.
+            The Team <span className="impact-accent" style={{ color: RED }}>Sheet</span>.
           </h2>
           <p
             className="font-inter"
