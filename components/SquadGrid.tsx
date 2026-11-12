@@ -36,7 +36,7 @@ const GRAIN =
 const label: React.CSSProperties = {
   fontFamily: "var(--font-mono), Consolas, monospace",
   fontSize: "0.62rem",
-  letterSpacing: "0.24em",
+  letterSpacing: "var(--ls-label)",
   textTransform: "uppercase",
 };
 
@@ -50,21 +50,21 @@ function Row({ player, index }: { player: Player; index: number }) {
         style={{
           fontFamily: "var(--font-display), sans-serif",
           fontSize: "0.95rem",
-          color: "rgba(245,240,232,0.35)",
+          color: "var(--ink-3)",
           minWidth: "2ch",
-          letterSpacing: "0.04em",
+          letterSpacing: "var(--ls-tight)",
         }}
       >
         {String(index).padStart(2, "0")}
       </span>
       <span
         className="impact"
-        style={{ fontSize: "clamp(1.3rem, 2.7vw, 1.85rem)", color: CREAM, flex: 1 }}
+        style={{ fontSize: "var(--fs-title)", color: CREAM, flex: 1 }}
       >
         {player.name}
       </span>
-      <span style={{ ...label, color: "rgba(245,240,232,0.5)", whiteSpace: "nowrap", textAlign: "right" }}>
-        {player.captain && <span style={{ color: RED }}>Captain · </span>}
+      <span style={{ ...label, color: "var(--ink-3)", whiteSpace: "nowrap", textAlign: "right" }}>
+        {player.captain && <span style={{ color: "var(--crimson-label)" }}>Captain · </span>}
         {player.role}
       </span>
     </div>
@@ -95,20 +95,20 @@ export default function SquadGrid() {
         {/* Masthead rule */}
         <div className="flex items-center gap-4">
           <span style={{ flex: 1, height: 2, background: "rgba(245,240,232,0.2)" }} />
-          <span style={{ ...label, color: "rgba(245,240,232,0.45)" }}>IPL 2026</span>
+          <span style={{ ...label, color: "var(--ink-3)" }}>IPL 2026</span>
         </div>
 
         {/* Headline + standfirst */}
         <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
           <h2
             className="impact impact-edge-crimson"
-            style={{ fontSize: "clamp(3rem, 8.5vw, 6.4rem)", color: CREAM }}
+            style={{ fontSize: "var(--fs-display)", color: CREAM }}
           >
             The Team <span className="impact-accent" style={{ color: RED }}>Sheet</span>.
           </h2>
           <p
             className="font-inter"
-            style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "rgba(245,240,232,0.6)", maxWidth: "34ch" }}
+            style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "var(--ink-3)", maxWidth: "34ch" }}
           >
             Fourteen names carrying red and gold into battle, the squad chasing
             a third star.

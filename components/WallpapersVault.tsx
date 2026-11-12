@@ -239,14 +239,14 @@ export default function WallpapersVault() {
             <div>
               <h2
                 className="impact impact-edge-crimson text-[#F5F0E8]"
-                style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
+                style={{ fontSize: "var(--fs-display)" }}
               >
                 Wear the <span className="impact-accent" style={{ color: "#C8102E" }}>red</span>.
               </h2>
             </div>
             <p
               className="mt-6 max-w-[46ch] font-inter"
-              style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}60` }}
+              style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}8C` }}
             >
               Red and gold, sized for every screen. Tap a frame to preview and
               download for phone (9:16) or desktop (16:9).
@@ -292,7 +292,7 @@ export default function WallpapersVault() {
                       <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
                         {card.subject ?? card.label}
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "0.18em", textTransform: "uppercase", color: GOLD, opacity: 0.75, marginTop: 4 }}>
+                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
                         {card.ratio} · {wide ? "Desktop" : "Phone"}
                       </p>
                     </div>
@@ -331,7 +331,7 @@ export default function WallpapersVault() {
                       <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
                         {card.subject ?? "Virat Kohli"}
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "0.18em", textTransform: "uppercase", color: GOLD, opacity: 0.75, marginTop: 4 }}>
+                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
                         {card.ratio} · {wide ? "Desktop" : "Phone"}
                       </p>
                     </div>
@@ -349,16 +349,16 @@ export default function WallpapersVault() {
                 >
                   <div style={{ position: "absolute", top: 14, left: 14, right: 14, display: "flex", alignItems: "center", justifyContent: "space-between", zIndex: 1 }}>
                     <span className="wv-pill"><span className="wv-pill-dot" />{card.label}</span>
-                    <span className="wv-pill" style={{ letterSpacing: "0.14em" }}>{card.ratio}</span>
+                    <span className="wv-pill" style={{ letterSpacing: "var(--ls-label)" }}>{card.ratio}</span>
                   </div>
 
                   <div className="wv-slot">
                     <span className="wv-slot-icon"><ImageGlyph size={24} /></span>
                     <div>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 600, color: `${CREAM}cc`, margin: 0 }}>
+                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 600, color: `${CREAM}BF`, margin: 0 }}>
                         Add wallpaper
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.6rem", letterSpacing: "0.16em", textTransform: "uppercase", color: `${CREAM}45`, marginTop: 5 }}>
+                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.6rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, marginTop: 5 }}>
                         {wide ? "Desktop · 16:9" : "Phone · 9:16"}
                       </p>
                     </div>

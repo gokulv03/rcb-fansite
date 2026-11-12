@@ -147,7 +147,7 @@ function LegendCard({ legend }: { legend: Legend }) {
           <div className="relative mt-auto flex flex-col gap-2" style={{ padding: "1.9rem" }}>
             <span
               className="font-inter uppercase"
-              style={{ fontSize: "0.65rem", letterSpacing: "0.2em", color: accent, opacity: 0.85 }}
+              style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: accent, opacity: 0.85 }}
             >
               No. {legend.jersey}
             </span>
@@ -156,7 +156,7 @@ function LegendCard({ legend }: { legend: Legend }) {
             </h3>
             {/* was 0.5 alpha, which measured 2.86:1 on the card stock and
                 failed AA for text this small */}
-            <span className="font-inter" style={{ fontSize: "0.65rem", letterSpacing: "0.1em", color: "rgba(58,42,28,0.82)" }}>
+            <span className="font-inter" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-tight)", color: "rgba(58,42,28,0.82)" }}>
               Hover or focus for career stats
             </span>
           </div>
@@ -169,7 +169,7 @@ function LegendCard({ legend }: { legend: Legend }) {
               <span className="impact text-2xl" style={{ color: accent }}>
                 {legend.nickname}
               </span>
-              <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", color: "rgba(58,42,28,0.55)" }}>
+              <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
                 {legend.years}
               </span>
             </div>
@@ -181,7 +181,7 @@ function LegendCard({ legend }: { legend: Legend }) {
                   className="flex items-baseline justify-between py-2.5"
                   style={{ borderColor: "rgba(70,50,35,0.14)" }}
                 >
-                  <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", color: "rgba(58,42,28,0.55)" }}>
+                  <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
                     {s.label}
                   </span>
                   <span className="impact text-2xl" style={{ color: "#0C0A09" }}>
@@ -288,7 +288,7 @@ export default function HallOfLegends() {
   const label: React.CSSProperties = {
     fontFamily: "var(--font-mono), Consolas, monospace",
     fontSize: "0.62rem",
-    letterSpacing: "0.24em",
+    letterSpacing: "var(--ls-label)",
     textTransform: "uppercase",
   };
 
@@ -347,7 +347,7 @@ export default function HallOfLegends() {
         <h2
           className="impact mt-10"
           style={{
-            fontSize: "clamp(3rem, 8.5vw, 6.4rem)",
+            fontSize: "var(--fs-display)",
             color: INK,
             textShadow: `5px 5px 0 ${RED}`,
           }}

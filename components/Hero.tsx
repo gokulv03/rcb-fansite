@@ -76,8 +76,8 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.1, ease: SLAM }}
             className="font-mono block uppercase"
             style={{
-              fontSize: "clamp(0.58rem, 1.2vw, 0.7rem)",
-              letterSpacing: "0.42em",
+              fontSize: "var(--fs-micro)",
+              letterSpacing: "var(--ls-wide)",
               color: "var(--ani-gold)",
               textShadow: "0 1px 10px rgba(0,0,0,0.9)",
             }}
@@ -92,7 +92,7 @@ export default function Hero() {
               transition={{ duration: 0.42, delay: 0.24, ease: SLAM }}
               className="impact impact-edge block"
               style={{
-                fontSize: "clamp(3.4rem, 13vw, 11rem)",
+                fontSize: "var(--fs-splash)",
                 color: "var(--rcb-paper)",
               }}
             >
@@ -104,7 +104,7 @@ export default function Hero() {
               transition={{ duration: 0.42, delay: 0.4, ease: SLAM }}
               className="impact impact-edge impact-lean block"
               style={{
-                fontSize: "clamp(3.4rem, 13vw, 11rem)",
+                fontSize: "var(--fs-splash)",
                 color: "var(--ani-crimson)",
                 marginLeft: "0.06em",
               }}
@@ -119,9 +119,9 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.62, ease: SLAM }}
             className="font-mono mt-7 uppercase"
             style={{
-              fontSize: "clamp(0.68rem, 1.5vw, 0.82rem)",
-              letterSpacing: "0.26em",
-              color: "rgba(245,240,232,0.78)",
+              fontSize: "var(--fs-label)",
+              letterSpacing: "var(--ls-wide)",
+              color: "var(--ink-2)",
               textShadow: "0 1px 12px rgba(0,0,0,0.9)",
             }}
           >
@@ -137,11 +137,11 @@ export default function Hero() {
           className="pointer-events-none absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 md:block"
           style={{
             fontFamily: "var(--font-kannada), sans-serif",
-            fontSize: "clamp(0.9rem, 1.6vw, 1.15rem)",
+            fontSize: "var(--fs-lead)",
             fontWeight: 700,
             writingMode: "vertical-rl",
-            letterSpacing: "0.18em",
-            color: "rgba(245,240,232,0.5)",
+            letterSpacing: "var(--ls-label)",
+            color: "var(--ink-3)",
             textShadow: "0 1px 12px rgba(0,0,0,0.9)",
           }}
           aria-label="Ee Sala Cup Namde"

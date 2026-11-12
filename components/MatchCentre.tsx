@@ -218,7 +218,7 @@ function CountdownUnit({
         data-nums
         style={{
           fontFamily: "var(--font-display), sans-serif",
-          fontSize: "clamp(2rem, 5.5vw, 3.2rem)",
+          fontSize: "var(--fs-title)",
           lineHeight: 1,
           color: CREAM,
         }}
@@ -230,9 +230,9 @@ function CountdownUnit({
           marginTop: 10,
           fontFamily: "var(--font-mono), Consolas, monospace",
           fontSize: "0.55rem",
-          letterSpacing: "0.24em",
+          letterSpacing: "var(--ls-label)",
           textTransform: "uppercase",
-          color: `${CREAM}45`,
+          color: `${CREAM}8C`,
         }}
       >
         {label}
@@ -338,15 +338,15 @@ export default function MatchCentre() {
             style={{
               fontFamily: "var(--font-mono), Consolas, monospace",
               fontSize: "0.72rem",
-              letterSpacing: "0.3em",
-              color: "#C8102E",
+              letterSpacing: "var(--ls-wide)",
+              color: "var(--crimson-label)",
             }}
           >
             CH.01 · The Fixtures
           </span>
           <h2
             className="impact impact-edge-crimson text-[#F5F0E8]"
-            style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
+            style={{ fontSize: "var(--fs-display)" }}
           >
             What comes <span className="impact-accent" style={{ color: RED }}>next</span>.
           </h2>
@@ -360,9 +360,9 @@ export default function MatchCentre() {
                   style={{
                     fontFamily: "var(--font-mono), Consolas, monospace",
                     fontSize: "0.62rem",
-                    letterSpacing: "0.2em",
+                    letterSpacing: "var(--ls-label)",
                     textTransform: "uppercase",
-                    color: "#C8102E",
+                    color: "var(--crimson-label)",
                   }}
                 >
                   {schedule?.next.tournament ?? "IPL 2027"}
@@ -375,9 +375,9 @@ export default function MatchCentre() {
                       style={{
                         fontFamily: "var(--font-inter), system-ui, sans-serif",
                         fontSize: "0.6rem",
-                        letterSpacing: "0.2em",
+                        letterSpacing: "var(--ls-label)",
                         textTransform: "uppercase",
-                        color: RED,
+                        color: "var(--crimson-label)",
                       }}
                     >
                       Live Now
@@ -388,9 +388,9 @@ export default function MatchCentre() {
                     style={{
                       fontFamily: "var(--font-inter), system-ui, sans-serif",
                       fontSize: "0.6rem",
-                      letterSpacing: "0.16em",
+                      letterSpacing: "var(--ls-label)",
                       textTransform: "uppercase",
-                      color: `${CREAM}45`,
+                      color: `${CREAM}8C`,
                     }}
                   >
                     {schedule?.next.home ? "Home" : "Away"}
@@ -403,7 +403,7 @@ export default function MatchCentre() {
                 className="impact"
                 style={{
                   marginTop: "1.9rem",
-                  fontSize: "clamp(2.8rem, 6.5vw, 4.8rem)",
+                  fontSize: "var(--fs-headline)",
                   color: CREAM,
                 }}
               >
@@ -413,8 +413,8 @@ export default function MatchCentre() {
                   style={{
                     fontWeight: 400,
                     fontSize: "0.34em",
-                    letterSpacing: "0.14em",
-                    color: `${CREAM}40`,
+                    letterSpacing: "var(--ls-label)",
+                    color: `${CREAM}8C`,
                   }}
                 >
                   vs
@@ -425,7 +425,7 @@ export default function MatchCentre() {
                 style={{
                   fontFamily: "var(--font-inter), system-ui, sans-serif",
                   fontSize: "0.85rem",
-                  color: `${CREAM}90`,
+                  color: `${CREAM}BF`,
                   marginTop: "1.1rem",
                 }}
                 data-nums
@@ -436,7 +436,7 @@ export default function MatchCentre() {
                 style={{
                   fontFamily: "var(--font-inter), system-ui, sans-serif",
                   fontSize: "0.74rem",
-                  color: `${CREAM}45`,
+                  color: `${CREAM}8C`,
                   marginTop: 5,
                 }}
               >
@@ -466,7 +466,7 @@ export default function MatchCentre() {
               <div>
                 <h3
                   className="mb-4 uppercase"
-                  style={{ fontFamily: "var(--font-mono), Consolas, monospace", fontSize: "0.62rem", letterSpacing: "0.24em", color: RED }}
+                  style={{ fontFamily: "var(--font-mono), Consolas, monospace", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", color: "var(--crimson-label)" }}
                 >
                   Upcoming
                 </h3>
@@ -475,17 +475,17 @@ export default function MatchCentre() {
                     <div key={f.id} className="mc-row">
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.86rem", fontWeight: 600, color: CREAM, margin: 0 }}>
-                          <span style={{ color: `${CREAM}40`, fontWeight: 400 }}>vs</span> {f.opp.name}
+                          <span style={{ color: `${CREAM}8C`, fontWeight: 400 }}>vs</span> {f.opp.name}
                         </p>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.64rem", letterSpacing: "0.06em", color: `${CREAM}45`, marginTop: 4 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.64rem", letterSpacing: "var(--ls-tight)", color: `${CREAM}8C`, marginTop: 4 }}>
                           {f.home ? "Home" : "Away"} · {f.venue.split(",")[0]}
                         </p>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }} data-nums>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.74rem", color: `${CREAM}90`, margin: 0 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.74rem", color: `${CREAM}BF`, margin: 0 }}>
                           {schedule ? fmtDate(f.kickoff) : ""}
                         </p>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", color: `${CREAM}40`, marginTop: 3 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", color: `${CREAM}8C`, marginTop: 3 }}>
                           {schedule ? fmtTime(f.kickoff) : ""}
                         </p>
                       </div>
@@ -497,7 +497,7 @@ export default function MatchCentre() {
               <div>
                 <h3
                   className="mb-4 uppercase"
-                  style={{ fontFamily: "var(--font-mono), Consolas, monospace", fontSize: "0.62rem", letterSpacing: "0.24em", color: RED }}
+                  style={{ fontFamily: "var(--font-mono), Consolas, monospace", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", color: "var(--crimson-label)" }}
                 >
                   Results
                 </h3>
@@ -512,24 +512,24 @@ export default function MatchCentre() {
                           fontFamily: "var(--font-mono), Consolas, monospace",
                           fontSize: "0.78rem",
                           fontWeight: 700,
-                          color: r.won ? CREAM : RED,
+                          color: r.won ? CREAM : "var(--crimson-label)",
                         }}
                       >
                         {r.won ? "W" : "L"}
                       </span>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.86rem", fontWeight: 600, color: CREAM, margin: 0 }}>
-                          <span style={{ color: `${CREAM}40`, fontWeight: 400 }}>vs</span> {r.opp.name}
+                          <span style={{ color: `${CREAM}8C`, fontWeight: 400 }}>vs</span> {r.opp.name}
                         </p>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.64rem", letterSpacing: "0.06em", color: `${CREAM}45`, marginTop: 4 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.64rem", letterSpacing: "var(--ls-tight)", color: `${CREAM}8C`, marginTop: 4 }}>
                           {r.margin}
                         </p>
                       </div>
                       <div style={{ textAlign: "right", flexShrink: 0 }} data-nums>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.74rem", color: `${CREAM}90`, margin: 0 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.74rem", color: `${CREAM}BF`, margin: 0 }}>
                           {r.rcbScore}
                         </p>
-                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", color: `${CREAM}40`, marginTop: 3 }}>
+                        <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", color: `${CREAM}8C`, marginTop: 3 }}>
                           {r.oppScore}
                         </p>
                       </div>

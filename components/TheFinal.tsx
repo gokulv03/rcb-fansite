@@ -57,7 +57,7 @@ export default function TheFinal() {
             <span
               className="impact impact-edge block"
               style={{
-                fontSize: "clamp(3.2rem, 14vw, 11rem)",
+                fontSize: "var(--fs-splash)",
                 color: CREAM,
               }}
             >
@@ -69,7 +69,7 @@ export default function TheFinal() {
               data-nums
               className="impact impact-edge impact-lean block"
               style={{
-                fontSize: "clamp(2.6rem, 11vw, 8.5rem)",
+                fontSize: "var(--fs-display)",
                 color: CRIMSON,
                 marginTop: "-0.06em",
               }}
@@ -80,10 +80,10 @@ export default function TheFinal() {
               className="mt-6 block"
               style={{
                 fontFamily: "var(--font-kannada), sans-serif",
-                fontSize: "clamp(1rem, 2.4vw, 1.5rem)",
+                fontSize: "var(--fs-lead)",
                 fontWeight: 700,
-                letterSpacing: "0.06em",
-                color: "rgba(245,240,232,0.72)",
+                letterSpacing: "var(--ls-tight)",
+                color: "var(--ink-2)",
               }}
               aria-label="Ee Sala Cup Namde"
             >

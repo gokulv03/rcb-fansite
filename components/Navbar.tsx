@@ -89,9 +89,9 @@ export default function Navbar() {
               style={{
                 fontFamily: "var(--font-inter), system-ui, sans-serif",
                 fontSize: "0.6rem",
-                letterSpacing: "0.24em",
+                letterSpacing: "var(--ls-label)",
                 textTransform: "uppercase",
-                color: `${CREAM}75`,
+                color: `${CREAM}8C`,
                 lineHeight: 1.4,
               }}
             >
@@ -118,9 +118,9 @@ export default function Navbar() {
                 background: "rgba(200,16,46,0.06)",
                 fontFamily: "var(--font-inter), system-ui, sans-serif",
                 fontSize: "0.6rem",
-                letterSpacing: "0.14em",
+                letterSpacing: "var(--ls-label)",
                 textTransform: "uppercase",
-                color: GOLD,
+                color: "var(--crimson-label)",
                 whiteSpace: "nowrap",
               }}
             >
@@ -165,10 +165,10 @@ export default function Navbar() {
                   background: "none",
                   border: "none",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
-                  color: `${CREAM}cc`,
+                  color: `${CREAM}BF`,
                   fontFamily: "var(--font-inter), system-ui, sans-serif",
                   fontSize: "0.8rem",
-                  letterSpacing: "0.12em",
+                  letterSpacing: "var(--ls-tight)",
                   textTransform: "uppercase",
                   cursor: "pointer",
                 }}

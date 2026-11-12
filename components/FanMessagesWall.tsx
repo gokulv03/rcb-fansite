@@ -118,7 +118,7 @@ function ScrollColumn({
             fontFamily: "var(--font-inter), system-ui, sans-serif",
             fontSize: "0.875rem",
             lineHeight: 1.75,
-            color: glowing ? CREAM : `${CREAM}b0`,
+            color: glowing ? CREAM : `${CREAM}BF`,
             margin: 0,
             transition: "color 0.65s ease",
           }}
@@ -235,7 +235,7 @@ export default function FanMessagesWall() {
           min-width: 0;
         }
         .fm-input::placeholder {
-          color: ${CREAM}30;
+          color: ${CREAM}8C;
         }
         .fm-input:focus {
           border-color: ${GOLD}80;
@@ -277,13 +277,13 @@ export default function FanMessagesWall() {
           {/* ── Heading ── */}
           <h2
             className="impact impact-edge-crimson text-[#F5F0E8]"
-            style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
+            style={{ fontSize: "var(--fs-display)" }}
           >
             You are the <span className="impact-accent" style={{ color: RED }}>difference</span>.
           </h2>
           <p
             className="mt-4 font-inter"
-            style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}60` }}
+            style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}8C` }}
           >
             A million voices. One colour. Forever red.
           </p>
@@ -359,9 +359,9 @@ export default function FanMessagesWall() {
               style={{
                 fontFamily: "var(--font-mono), Consolas, monospace",
                 fontSize: "0.65rem",
-                letterSpacing: "0.24em",
+                letterSpacing: "var(--ls-label)",
                 textTransform: "uppercase",
-                color: "#C8102E",
+                color: "var(--crimson-label)",
                 marginBottom: "10px",
               }}
             >

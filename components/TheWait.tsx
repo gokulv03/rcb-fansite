@@ -75,8 +75,8 @@ export default function TheWait() {
               style={{
                 fontFamily: "var(--font-mono), Consolas, monospace",
                 fontSize: "0.72rem",
-                letterSpacing: "0.3em",
-                color: CRIMSON,
+                letterSpacing: "var(--ls-wide)",
+                color: "var(--crimson-label)",
               }}
             >
               CH.02 · The Long Wait · 2009-2022
@@ -84,7 +84,7 @@ export default function TheWait() {
 
             <h2
               className="impact impact-edge-crimson"
-              style={{ fontSize: "clamp(2.8rem, 6.5vw, 5rem)", color: CREAM }}
+              style={{ fontSize: "var(--fs-display)", color: CREAM }}
             >
               So close,{" "}
               <span className="impact-accent" style={{ color: CRIMSON }}>
@@ -99,7 +99,7 @@ export default function TheWait() {
                 fontFamily: "var(--font-mono), Consolas, monospace",
                 fontSize: "0.82rem",
                 lineHeight: 1.9,
-                color: `${CREAM}66`,
+                color: `${CREAM}8C`,
               }}
             >
               Five times within reach of the cup. Five times it slipped away.
@@ -123,8 +123,8 @@ export default function TheWait() {
                 style={{
                   fontFamily: "var(--font-mono), Consolas, monospace",
                   fontSize: "0.6rem",
-                  letterSpacing: "0.2em",
-                  color: `${CREAM}59`,
+                  letterSpacing: "var(--ls-label)",
+                  color: `${CREAM}8C`,
                 }}
               >
                 near
@@ -173,7 +173,7 @@ export default function TheWait() {
                       data-nums
                       className="impact impact-edge-crimson"
                       style={{
-                        fontSize: "clamp(3.4rem, 9vw, 6.4rem)",
+                        fontSize: "var(--fs-headline)",
                         color: CREAM,
                         lineHeight: 0.85,
                       }}
@@ -185,8 +185,8 @@ export default function TheWait() {
                       style={{
                         fontFamily: "var(--font-mono), Consolas, monospace",
                         fontSize: "0.72rem",
-                        letterSpacing: "0.24em",
-                        color: CRIMSON,
+                        letterSpacing: "var(--ls-label)",
+                        color: "var(--crimson-label)",
                       }}
                     >
                       {s.finish}
@@ -199,7 +199,7 @@ export default function TheWait() {
                       fontFamily: "var(--font-inter), system-ui, sans-serif",
                       fontSize: "1.02rem",
                       lineHeight: 1.75,
-                      color: `${CREAM}B3`,
+                      color: `${CREAM}BF`,
                     }}
                   >
                     {s.description}
@@ -210,8 +210,8 @@ export default function TheWait() {
                     style={{
                       fontFamily: "var(--font-mono), Consolas, monospace",
                       fontSize: "0.6rem",
-                      letterSpacing: "0.2em",
-                      color: `${CREAM}59`,
+                      letterSpacing: "var(--ls-label)",
+                      color: `${CREAM}8C`,
                     }}
                   >
                     {s.result} · {i + 1} of {CLOSE.length}

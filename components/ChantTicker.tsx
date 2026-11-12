@@ -25,7 +25,7 @@ function Run() {
             alignItems: "center",
             gap: 26,
             padding: "0 26px",
-            fontSize: "clamp(1.4rem, 3vw, 2.1rem)",
+            fontSize: "var(--fs-title)",
             // alternating shout: the stand trades the chant back and forth
             color: i % 2 === 0 ? CREAM : RED,
             whiteSpace: "nowrap",

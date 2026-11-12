@@ -60,11 +60,11 @@ function Stat({
         className="impact text-3xl md:text-4xl text-[#F5F0E8]"
       />
       <div className="leading-tight">
-        <span className="block uppercase text-[#C8102E]" style={{ fontSize: "0.65rem", letterSpacing: "0.2em", opacity: 0.6 }}>
+        <span className="block uppercase" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: "var(--crimson-label)" }}>
           {unit}
         </span>
         {who && (
-          <span className="block text-[#F5F0E8]/45 mt-0.5" style={{ fontSize: "0.65rem", letterSpacing: "0.1em" }}>{who}</span>
+          <span className="block text-[#F5F0E8]/60 mt-0.5" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-tight)" }}>{who}</span>
         )}
       </div>
     </div>
@@ -90,7 +90,7 @@ function MoodBar({ mood, active }: { mood: number; active: boolean }) {
           }}
         />
       </div>
-      <div className="mt-2 flex justify-between text-[10px] lowercase tracking-wide text-[#F5F0E8]/30">
+      <div className="mt-2 flex justify-between text-[10px] lowercase tracking-wide text-[#F5F0E8]/55">
         <span>heartbreak</span>
         <span>glory</span>
       </div>
@@ -107,6 +107,8 @@ function Chapter({ season }: { season: Season }) {
       <span
         aria-hidden
         className="impact pointer-events-none absolute -right-4 top-1/2 -translate-y-1/2 select-none text-white/[0.02]"
+        // Deliberately off the type scale: a 2%-opacity watermark sized to
+        // the viewport, not to the text hierarchy. The one documented exception.
         style={{ fontSize: "clamp(12rem, 34vw, 30rem)" }}
       >
         {season.year}
@@ -130,7 +132,7 @@ function Chapter({ season }: { season: Season }) {
             </div>
             <div className="flex flex-col gap-3">
               {season.champion && (
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8102E]/40 bg-[#C8102E]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C8102E]">
+                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#C8102E]/40 bg-[#C8102E]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E63950]">
                   Champions
                 </span>
               )}
@@ -138,7 +140,7 @@ function Chapter({ season }: { season: Season }) {
                 className={`impact impact-edge-crimson ${
                   season.champion ? "text-[#F5F0E8]" : "text-[#C8102E]"
                 }`}
-                style={{ fontSize: "clamp(4.8rem, 14vw, 12rem)" }}
+                style={{ fontSize: "var(--fs-splash)" }}
               >
                 {season.year}
               </h3>
@@ -289,7 +291,7 @@ export default function SeasonTimeline() {
                   boxShadow: active ? "0 0 12px #F5F0E8" : "none",
                 }}
               />
-                      <span className="pointer-events-none absolute right-6 whitespace-nowrap rounded bg-black/80 px-2 py-0.5 font-inter text-[#F5F0E8] uppercase opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ fontSize: "0.75rem", letterSpacing: "0.12em" }}>
+                      <span className="pointer-events-none absolute right-6 whitespace-nowrap rounded bg-black/80 px-2 py-0.5 font-inter text-[#F5F0E8] uppercase opacity-0 transition-opacity duration-200 group-hover:opacity-100" style={{ fontSize: "0.75rem", letterSpacing: "var(--ls-tight)" }}>
                 {s.year}
               </span>
             </button>
@@ -304,7 +306,7 @@ export default function SeasonTimeline() {
       >
         <h2
           className="impact impact-edge-crimson text-[#F5F0E8]"
-          style={{ fontSize: "clamp(3rem, 8vw, 6.2rem)" }}
+          style={{ fontSize: "var(--fs-display)" }}
         >
           The cup came <span className="impact-accent" style={{ color: "#C8102E" }}>home</span>.
         </h2>
