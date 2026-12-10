@@ -1,0 +1,72 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem var(--gutter);
+  pointer-events: none;
+}
+/* a soft falloff instead of a bar, so content dims as it passes under */
+.bar::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2.5rem;
+  z-index: -1;
+  background: linear-gradient(rgba(10, 9, 9, 0.92) 35%, rgba(10, 9, 9, 0));
+}
+.bar button {
+  pointer-events: auto;
+  font-size: 1rem;
+  color: var(--text);
+  transition: opacity 0.25s;
+}
+.bar .mark {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bar nav {
+  display: flex;
+  gap: 2.2rem;
+}
+.bar nav button {
+  opacity: 0.72;
+}
+.bar nav button:hover {
+  opacity: 1;
+}
+.menu {
+  display: none;
+}
+@media (max-width: 767px) {
+  .menu {
+    display: block;
+    padding: 0.5rem 0 0.5rem 1rem;
+  }
+  .bar nav {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 0 var(--gutter);
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .bar[data-open="true"] nav {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .bar nav button {
+    font-size: 2.4rem;
+    letter-spacing: -0.03em;
+    opacity: 1;
+  }
+}

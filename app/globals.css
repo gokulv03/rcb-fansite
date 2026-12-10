@@ -2,16 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-/* One margin for the whole page, shared with the film at the top. */
 :root {
-  --gutter: max(1.5rem, 4vw, calc((100vw - 1680px) / 2));
-}
-.max-w-site {
-  max-width: none;
-  padding-inline: var(--gutter) !important;
+  --bg: #0a0909;
+  --text: #ece7df;
+  --soft: #9d968c; /* 6.7:1 on --bg */
+  --foil: #d3a860; /* the gold pressed into the ball */
+  --line: rgba(236, 231, 223, 0.13);
+  --gutter: max(1.5rem, 4vw, calc((100vw - 1760px) / 2));
 }
 
-/* ── Lenis smooth scroll (recommended base styles) ── */
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  /* clip, not hidden: hidden makes body a scroll container, which breaks
+     position: sticky for everything inside it */
+  overflow-x: clip;
+}
+body {
+  font-family: var(--font-anek), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: #7c0a16;
+  color: #fff;
+}
+:focus-visible {
+  outline: 1px solid var(--foil);
+  outline-offset: 4px;
+}
+
+/* Lenis */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -22,263 +52,15 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
 
-
-:root {
-  /* OKLCH colour tokens — single-accent system:
-     warm ink, warm paper, one crimson. No gold in UI chrome
-     (gold lives only in the Hero and the trophy photograph). */
-  --rcb-ink: #0a0b10;                  /* night over the ground */
-  --rcb-crimson: oklch(51% 0.2 20);    /* ≈ #c8102e the one accent */
-  --rcb-paper: oklch(95.5% 0.012 90);  /* ≈ #f5f0e8 warm off-white */
-
-  /* legacy aliases (older utilities reference these names) */
-  --rcb-dark: #0a0b10;
-  --rcb-maroon: #c8102e;
-  --rcb-gold: #c8102e;
-  --rcb-cream: #f5f0e8;
-
-  /* ── Type scale ──
-     Six steps, and nothing between them. The page previously carried 19
-     distinct headline clamps, six of which were section headlines differing
-     by 0.2rem — close enough to read as a mistake rather than a decision.
-     A size that isn't on this scale is a bug. */
-  --fs-splash: clamp(3.4rem, 13vw, 11rem);      /* hero, championship splash */
-  --fs-display: clamp(3rem, 8vw, 6.2rem);       /* every section headline */
-  --fs-headline: clamp(2.6rem, 7vw, 4.4rem);    /* repeated large numerals */
-  --fs-title: clamp(1.6rem, 3.4vw, 2.4rem);     /* card names, sub heads */
-  --fs-lead: clamp(1rem, 1.5vw, 1.15rem);       /* standfirst paragraphs */
-  --fs-body: 0.95rem;                           /* running text */
-  --fs-label: 0.88rem;                          /* mono labels, meta */
-  --fs-micro: 0.88rem;                           /* smallest chrome */
-
-  /* ── Tracking ──
-     Three values. Display type tightens, labels open up, and the one wide
-     setting is reserved for the hero eyebrow and chapter markers. */
-  --ls-display: -0.005em;   /* display type wants to close up, not open */
-  --ls-tight: 0;
-  --ls-label: 0;
-  --ls-wide: 0;
-
-  /* ── Text emphasis on ink ──
-     Three steps for anything readable, measured against --rcb-ink:
-     9.6:1, 5.6:1 — both clear AA at body size. The page previously ran
-     18 different cream alphas, several of which sat near 2.3:1 and were
-     carrying real text (footer headings, copyright). ink-4 is deliberately
-     NOT a text colour; it exists for rules and watermarks only. */
-  --ink-1: #f5f0e8;                       /* headlines        9.6:1 */
-  --ink-2: rgba(245, 240, 232, 0.75);     /* body             9.6:1 */
-  --ink-3: rgba(245, 240, 232, 0.55);     /* meta, labels     5.6:1 */
-  --ink-4: rgba(245, 240, 232, 0.28);     /* rules only — fails AA */
-
-  /* Brand crimson reaches only 3.35:1 on ink, which clears AA for large
-     text but not for the small uppercase labels it was being used for all
-     over the page. This tint is the same hue lifted until it passes at
-     label sizes; display type keeps the true brand red. */
-  --crimson-label: #e63950;               /* labels           4.8:1 */
-  --paper-ink-2: rgba(58, 42, 28, 0.72);  /* body on card stock      */
-
-  /* Hairlines and panel edges: 1px chrome, 3px drawn edge. Nothing else. */
-  --rule-hair: 1px;
-  --rule-ink: 3px;
-}
-
-/* ── Headline cut ──
-   Anek at its condensed end, heavy and tight: the scoreboard voice. */
-.impact {
-  font-weight: 800;
-  font-stretch: 75%;
-  letter-spacing: -0.02em;
-  line-height: 0.88;
-}
-
-html,
-body {
-  background-color: var(--rcb-ink);
-  color: var(--rcb-cream);
-  /* `overflow: clip` (not `hidden`) — hidden turns body into a scroll
-     container, which silently breaks `position: sticky` for every
-     descendant on the page. clip has the same visual effect without
-     establishing that scrolling context. */
-  overflow-x: clip;
-}
-
-/* Prevent FOUC on load */
-body {
-  font-family: var(--font-anek), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /* Designer defaults most builds skip: real kerning + common ligatures,
-     and let the browser optimise glyph shaping over raw speed. */
-  text-rendering: optimizeLegibility;
-  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
-  font-kerning: normal;
-}
-
-/* Every figure on the page is a scoreboard number — lock them to
-   tabular (fixed-width) figures so stats, scores and counters never
-   jitter as digits change. This is the single most "designed" type
-   detail on a stats-heavy page. */
-.tnum,
-[data-nums] {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "kern" 1;
-}
-
-/* Custom text selection — crimson, not browser-default blue */
-::selection {
-  background: var(--rcb-crimson);
-  color: #fff;
-}
-
-/* Custom scrollbar (WebKit/Blink) — a thin crimson thread down the page */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-::-webkit-scrollbar-track {
-  background: var(--rcb-ink);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(200, 16, 46, 0.45);
-  border-radius: 999px;
-  border: 2px solid var(--rcb-ink);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(200, 16, 46, 0.7);
-}
-/* Firefox */
+/* The ball scrollbar replaces the native one on desktop */
 html {
   scrollbar-width: thin;
-  scrollbar-color: rgba(200, 16, 46, 0.45) var(--rcb-ink);
-}
-
-/* When the cricket-ball scrollbar is active (fine pointer, desktop width),
-   the native bar retires — BallScrollbar toggles this class on <html>. */
-html.ball-scrollbar::-webkit-scrollbar {
-  display: none;
+  scrollbar-color: #4a4440 var(--bg);
 }
 html.ball-scrollbar {
   scrollbar-width: none;
 }
-/* One consistent focus ring, everywhere — replaces the browser default so
-   keyboard navigation reads as designed, not as an accessibility afterthought. */
-:focus-visible {
-  outline: 2px solid var(--rcb-crimson);
-  outline-offset: 3px;
-  border-radius: 1px;
+html.ball-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-
-/* Balanced headline wrapping — stops the big Playfair titles from breaking
-   into a lopsided last line with one orphaned word. Browsers without
-   support just fall back to normal wrapping, so this is purely additive. */
-h1, h2, h3 {
-  text-wrap: balance;
-}
-/* Body copy gets the lighter-weight balancer instead — `balance` is capped
-   at ~6 lines by spec and gets expensive beyond that, `pretty` avoids
-   orphans without that cost so it's the right tool for paragraphs. */
-p {
-  text-wrap: pretty;
-}
-
-/* ── Navbar ── (kept in global CSS to avoid inline-<style> hydration issues) */
-.nav-link {
-  position: relative;
-  font-size: 0.95rem;
-  white-space: nowrap;
-  color: rgba(245, 240, 232, 0.69);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 6px 2px;
-  transition: color 0.22s ease;
-}
-.nav-link::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1px;
-  width: 100%;
-  background: #c8102e;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.nav-link:hover {
-  color: #f5f0e8;
-}
-.nav-link:hover::after {
-  transform: scaleX(1);
-}
-
-.nav-burger-line {
-  display: block;
-  height: 1.5px;
-  width: 20px;
-  background: #f5f0e8;
-  border-radius: 2px;
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-.nav-mobile {
-  overflow: hidden;
-  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-}
-
-/* ── Footer ── */
-.ft-link {
-  font-size: 0.95rem;
-  color: rgba(245, 240, 232, 0.7);
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  transition: color 0.2s ease, padding-left 0.2s ease;
-}
-.ft-link:hover {
-  color: #c8102e;
-  padding-left: 4px;
-}
-
-.ft-social {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(245, 240, 232, 0.7);
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
-}
-.ft-social:hover {
-  color: #0a0b10;
-  background: #c8102e;
-  border-color: #c8102e;
-  transform: translateY(-2px);
-}
-
-.ft-top {
-  font-size: 0.95rem;
-  color: rgba(245, 240, 232, 0.85);
-  background: none;
-  border: 1px solid rgba(200, 16, 46, 0.4);
-  border-radius: 2px;
-  padding: 11px 20px;
-  cursor: pointer;
-  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
-}
-.ft-top:hover {
-  background: #c8102e;
-  color: #0a0b10;
-  transform: translateY(-2px);
-}
-
-

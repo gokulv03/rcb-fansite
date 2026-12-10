@@ -11,11 +11,11 @@ const NAV_OFFSET = 60; // scroll offset under the fixed navbar (same as Navbar)
 // label → the section's aria-label (same addressing scheme as Navbar/Footer)
 const SECTIONS: { label: string; target: string }[] = [
   { label: "Seasons", target: "RCB season timeline, 2008 to 2026" },
-  { label: "Match Centre", target: "Match Centre" },
   { label: "Legends", target: "Hall of Legends" },
   { label: "Squad", target: "Current Squad" },
+  { label: "Fixtures", target: "Match Centre" },
   { label: "Wallpapers", target: "Wallpapers Vault" },
-  { label: "12th Man", target: "The 12th Man Speaks" },
+  { label: "From the stands", target: "The 12th Man Speaks" },
 ];
 
 interface Marker {
@@ -165,7 +165,7 @@ export default function BallScrollbar() {
       // Current-section label (revealed on hover/drag via CSS).
       if (labelRef.current) {
         const anchor = y + window.innerHeight * 0.35;
-        let label = "Home";
+        let label = "Start";
         for (const m of markersRef.current) {
           if (m.top <= anchor) label = m.label;
         }
@@ -354,7 +354,7 @@ export default function BallScrollbar() {
           </div>
         </div>
         <div ref={labelRef} className={styles.label}>
-          Home
+          Start
         </div>
       </div>
     </div>

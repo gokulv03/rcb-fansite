@@ -1,24 +1,24 @@
 import Navbar from "@/components/Navbar";
-import StadiumFilm from "@/components/StadiumFilm";
-import MatchCentre from "@/components/MatchCentre";
-import TitleSeasons from "@/components/TitleSeasons";
-import HallOfLegends from "@/components/HallOfLegends";
-import SquadGrid from "@/components/SquadGrid";
-import WallpapersVault from "@/components/WallpapersVault";
-import FanMessagesWall from "@/components/FanMessagesWall";
+import Opening from "@/components/Opening";
+import Home from "@/components/Home";
+import Legends from "@/components/Legends";
+import Squad from "@/components/Squad";
+import Fixtures from "@/components/Fixtures";
+import Gallery from "@/components/Gallery";
+import Voices from "@/components/Voices";
 import Footer from "@/components/Footer";
 
-export default function Home() {
+export default function Page() {
   return (
     <main id="page-main">
       <Navbar />
-      <StadiumFilm />
-      <TitleSeasons />
-      <MatchCentre />
-      <HallOfLegends />
-      <SquadGrid />
-      <WallpapersVault />
-      <FanMessagesWall />
+      <Opening />
+      <Home />
+      <Legends />
+      <Squad />
+      <Fixtures />
+      <Gallery />
+      <Voices />
       <Footer />
     </main>
   );
