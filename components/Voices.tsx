@@ -6,7 +6,7 @@ import s from "./sections.module.css";
 const SEED = [
   "Once an RCB fan, always an RCB fan",
   "2025, finally, finally, finally",
-  "We don't win but we never stop",
+  "Two in a row, and I was there for both",
   "Chinnaswamy is my home",
   "The 2016 final still hurts",
   "Kohli's hundreds keep us alive",

@@ -7,17 +7,6 @@
   line-height: 1;
   letter-spacing: -0.045em;
 }
-/* nothing scheduled: one quiet row, not a whole screen */
-.slim {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: end;
-  gap: 1.5rem;
-  padding-block: clamp(4rem, 12vh, 8rem);
-}
-.slim + .section {
-  padding-top: clamp(4rem, 12vh, 8rem);
-}
 .section > .center {
   text-align: center;
 }
@@ -107,51 +96,6 @@
 }
 
 /* ── Legends ── */
-.portrait {
-  position: relative;
-  height: max(100vh, 34rem);
-  overflow: clip;
-}
-.portrait img {
-  object-fit: cover;
-  object-position: 40% 40%;
-}
-.portrait::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, var(--bg), transparent 22%),
-    linear-gradient(to top, var(--bg) 4%, rgba(10, 9, 9, 0.55) 34%, transparent 62%);
-}
-.portraitText {
-  position: absolute;
-  z-index: 1;
-  inset: auto var(--gutter) clamp(2.5rem, 8vh, 5rem);
-}
-.portraitText h2 {
-  font-size: clamp(3.4rem, 10vw, 10.5rem);
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.05em;
-}
-.portraitText p,
-.portraitText ul {
-  font-size: clamp(1.1rem, 1.4vw, 1.35rem);
-  color: #cfc8be;
-}
-.portraitText p {
-  margin-top: 1.2rem;
-}
-.portraitText ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 2.2rem;
-  margin-top: 0.4rem;
-}
-.portraitText b {
-  font-weight: 500;
-  color: var(--text);
-}
 .legends {
   padding: clamp(3rem, 8vh, 6rem) var(--gutter) 0;
 }
@@ -379,8 +323,7 @@
     .legends > li,
     .squad > div,
     .matches li,
-    .gallery li,
-    .portraitText {
+    .gallery li {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 5% entry 75%;
@@ -390,7 +333,6 @@
       animation-timeline: view();
       animation-range: entry 0% cover 45%;
     }
-    .portrait img,
     .teamPhoto img {
       animation: drift linear both;
       animation-timeline: view();
@@ -457,7 +399,6 @@
   }
 }
 @media (max-width: 767px) {
-  .slim,
   .titles {
     grid-template-columns: 1fr;
   }
@@ -470,8 +411,5 @@
   }
   .matches li > :last-child {
     text-align: left;
-  }
-  .portrait img {
-    object-position: 53% 40%;
   }
 }

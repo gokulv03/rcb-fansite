@@ -4,6 +4,7 @@ import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeBall, studio } from "./ball";
+import { anek, canvasTexture, clamp01, clayTexture, lerp, smooth, wicketParts } from "./ground";
 
 /**
  * One delivery, from the bowler's hand to the stumps.
@@ -22,26 +23,6 @@ const T_GO = 0.14; // ball released
 const T_HIT = 0.52; // ball meets stump
 const SLOW = 0.46; // real seconds shown between the hit and the end
 const G = 98;
-
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-const smooth = (p: number, a: number, b: number) => {
-  const t = clamp01((p - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
-const anek = () => getComputedStyle(document.documentElement).getPropertyValue("--font-anek") || "sans-serif";
 
 /** Lines of heavy type, each stretched to the same measure. */
 function typePlane(lines: string[], width: number, metal = false) {
@@ -144,6 +125,8 @@ export interface Frame {
 export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // asking for shader logs forces a wait on the driver
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
@@ -165,52 +148,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   scene.add(ball);
 
   // ── the strip: baked clay, worn and cracked, with the creases painted on
-  const clay = canvasTexture(768, 1536, (g) => {
-    const W = 768;
-    const H = 1536;
-    const C = 26;
-    const rnd = (x: number, y: number) => {
-      const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const noise = (x: number, y: number) => {
-      const xi = Math.floor(x);
-      const yi = Math.floor(y);
-      const fx = x - xi;
-      const fy = y - yi;
-      const u = fx * fx * (3 - 2 * fx);
-      const v = fy * fy * (3 - 2 * fy);
-      return lerp(lerp(rnd(xi, yi), rnd(xi + 1, yi), u), lerp(rnd(xi, yi + 1), rnd(xi + 1, yi + 1), u), v);
-    };
-    const img = g.createImageData(W, H);
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++) {
-        // dried clay splits into plates: the cracks are the cell borders
-        const wx = x / C + noise(x / 18, y / 18) * 0.7;
-        const wy = y / C + noise(x / 18 + 40, y / 18) * 0.7;
-        let d1 = 9;
-        let d2 = 9;
-        for (let j = -1; j <= 1; j++)
-          for (let i = -1; i <= 1; i++) {
-            const cx = Math.floor(wx) + i;
-            const cy = Math.floor(wy) + j;
-            const d = Math.hypot(cx + rnd(cx, cy) - wx, cy + rnd(cy + 7, cx) - wy);
-            if (d < d1) {
-              d2 = d1;
-              d1 = d;
-            } else if (d < d2) d2 = d;
-          }
-        const worn = noise(x / 120, y / 260) * 0.6 + noise(x / 34, y / 60) * 0.4;
-        const crack = Math.max(0, 1 - (d2 - d1) / 0.07) * clamp01(worn * 2.6 - 1);
-        const tone = 0.62 + worn * 0.42 + (rnd(x, y) - 0.5) * 0.16 + (noise(x / 5, y / 5) - 0.5) * 0.12 - crack * 0.42;
-        const k = (y * W + x) * 4;
-        img.data[k] = 158 * tone;
-        img.data[k + 1] = 122 * tone;
-        img.data[k + 2] = 80 * tone;
-        img.data[k + 3] = 255;
-      }
-    g.putImageData(img, 0, 0);
-  });
+  const clay = clayTexture();
   trash.push(clay);
   const strip = new THREE.Mesh(
     new THREE.PlaneGeometry(30.5, 92),
@@ -233,49 +171,12 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   }
 
   // ── wicket
-  const wood = canvasTexture(256, 1024, (g) => {
-    g.fillStyle = "#c59a5f";
-    g.fillRect(0, 0, 256, 1024);
-    for (let i = 0; i < 340; i++) {
-      g.strokeStyle = Math.random() > 0.5 ? `rgba(92,54,22,${Math.random() * 0.28})` : `rgba(240,208,150,${Math.random() * 0.25})`;
-      g.lineWidth = Math.random() * 2.6;
-      const x = Math.random() * 256;
-      g.beginPath();
-      g.moveTo(x, 0);
-      g.bezierCurveTo(x + 9, 300, x - 9, 700, x + Math.random() * 8, 1024);
-      g.stroke();
-    }
-    // three painted bands under the bails
-    g.fillStyle = "#9c0f22";
-    g.fillRect(0, 92, 256, 120);
-    g.fillStyle = "#d3a860";
-    g.fillRect(0, 84, 256, 8);
-    g.fillRect(0, 212, 256, 8);
-  });
-  const glowMap = canvasTexture(8, 512, (g) => {
-    const k = g.createLinearGradient(0, 0, 0, 512);
-    k.addColorStop(0, "#fff");
-    k.addColorStop(0.22, "#b4b4b4");
-    k.addColorStop(0.5, "#2a2a2a");
-    k.addColorStop(1, "#000");
-    g.fillStyle = k;
-    g.fillRect(0, 0, 8, 512);
-  });
+  const { wood, glowMap, stumpGeo, bailGeo } = wicketParts();
   trash.push(wood, glowMap);
   const stumpMat = new THREE.MeshPhysicalMaterial({
     map: wood, roughness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.16, envMap: env, envMapIntensity: 0.5,
     emissive: "#ff0d06", emissiveMap: glowMap, emissiveIntensity: 0,
   });
-  // turned profile: pointed foot in the ground, domed top with a bail groove
-  const stumpGeo = new THREE.LatheGeometry(
-    [[0, 0], [0.18, 0], [0.18, 6.86], [0.172, 6.98], [0.14, 7.06], [0.07, 7.09], [0, 7.09]].map(([x, y]) => new THREE.Vector2(x, y)),
-    40
-  );
-  {
-    const uv = stumpGeo.attributes.uv as THREE.BufferAttribute;
-    const ps = stumpGeo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < uv.count; i++) uv.setY(i, ps.getY(i) / 7.1);
-  }
   const stumps = [-0.95, 0, 0.95].map((x) => {
     const m = new THREE.Mesh(stumpGeo, stumpMat);
     m.position.x = x;
@@ -284,13 +185,6 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     return m;
   });
   const bailMat = new THREE.MeshPhysicalMaterial({ color: "#b98d54", roughness: 0.4, clearcoat: 0.8, envMap: env, envMapIntensity: 0.5, emissive: "#ff1008", emissiveIntensity: 0 });
-  const bailGeo = new THREE.LatheGeometry(
-    [[0, -0.5], [0.045, -0.5], [0.05, -0.36], [0.1, -0.33], [0.085, -0.24], [0.115, -0.12], [0.12, 0], [0.115, 0.12], [0.085, 0.24], [0.1, 0.33], [0.05, 0.36], [0.045, 0.5], [0, 0.5]].map(
-      ([x, y]) => new THREE.Vector2(x, y)
-    ),
-    28
-  );
-  bailGeo.rotateZ(Math.PI / 2);
   const bails = [
     { x: -0.475, v: [-6, 25, -7], w: [9, 5, 13] },
     { x: 0.475, v: [5, 22, -3], w: [-6, 4, -11] },

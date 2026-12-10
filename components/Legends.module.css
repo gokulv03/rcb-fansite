@@ -1,0 +1,119 @@
+.film {
+  position: relative;
+  height: 900vh;
+}
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+/* no seam where the page turns into the film, or back again; the foot also
+   gives the words something dark to sit on */
+.film .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--bg), transparent 20%), linear-gradient(to top, var(--bg) 3%, rgba(10, 9, 9, 0.62) 22%, transparent 44%);
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+.film .moments li {
+  position: absolute;
+  z-index: 1;
+  inset: auto var(--gutter) clamp(2.2rem, 7vh, 4.5rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem 4rem;
+  opacity: 0;
+  visibility: hidden;
+}
+.moments h3 {
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+.moments div > p {
+  margin-top: 1rem;
+  max-width: 40ch;
+  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  line-height: 1.45;
+  color: #cfc8be;
+}
+.count {
+  flex: none;
+  text-align: right;
+  font-size: clamp(5rem, 12vw, 13rem);
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--foil);
+}
+.count small {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  color: #cfc8be;
+}
+
+@media (max-width: 767px) {
+  .film {
+    height: 720vh;
+  }
+  .film .moments li {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1.4rem;
+  }
+  .count {
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+    text-align: left;
+  }
+  .count small {
+    margin: 0;
+  }
+}
+
+/* Reduced motion, or no WebGL */
+.static {
+  padding: clamp(5rem, 14vh, 9rem) var(--gutter) 0;
+}
+.static .stage {
+  position: static;
+  height: auto;
+  overflow: visible;
+}
+.static .moments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: clamp(4rem, 10vh, 7rem) clamp(2rem, 6vw, 6rem);
+}
+.static .moments li {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2rem;
+}
+.static .count {
+  text-align: left;
+}

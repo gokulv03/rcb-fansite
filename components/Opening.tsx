@@ -2,20 +2,16 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { band, ease, runFilm, show } from "@/lib/film";
 import styles from "./Opening.module.css";
 
 // The opening is for the wins. The lost finals get one line further down.
 const WINS = [
   { year: 2025, result: "Champions of India", detail: "Won by 6 runs against Punjab Kings in Ahmedabad" },
-  { year: 2026, result: "Champions again", detail: "The cup stays in Bengaluru" },
+  { year: 2026, result: "Champions again", detail: "Beat Gujarat Titans by 5 wickets, Kohli 75 not out" },
 ];
 
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-const ease = (t: number) => t * t * (3 - 2 * t);
-/** In over [a,b], out over [c,d]. */
-const band = (p: number, a: number, b: number, c: number, d: number) =>
-  ease(Math.min(clamp01((p - a) / (b - a)), 1 - clamp01((p - c) / (d - c))));
-
 /**
  * One delivery, bowled by the scroll. The headline and the years are drawn in
  * the 3D scene; the same words are here as real text for everyone else.
@@ -49,15 +45,6 @@ export default function Opening() {
         const cv = canvas.current;
         if (dead || !el || !cv) return;
         const scene = createDelivery(cv, window.innerWidth < 768);
-        let quality = 1;
-        const fit = () => scene.resize(cv.clientWidth, cv.clientHeight, quality);
-        fit();
-        const ro = new ResizeObserver(fit);
-        ro.observe(cv);
-        let visible = true;
-        const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
-        io.observe(el);
-
         // grab the ball and spin it
         const spin = { x: 0, y: 0, vx: 0, vy: 0, held: false, px: 0, py: 0 };
         const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -86,40 +73,13 @@ export default function Opening() {
         cv.addEventListener("pointerup", up);
         cv.addEventListener("pointercancel", up);
 
-        const show = (n: HTMLElement | null, o: number, rise: number) => {
-          if (!n) return;
-          n.style.opacity = o.toFixed(3);
-          n.style.visibility = o < 0.01 ? "hidden" : "visible";
-          n.style.transform = `translate3d(0, ${((1 - o) * rise).toFixed(1)}px, 0)`;
-        };
-
+        scene.resize(cv.clientWidth, cv.clientHeight);
         // run through the moments once unseen, so nothing compiles mid-scroll
         for (const at of [0.3, 0.53, 0.7, 0.9, 0])
           scene.render({ p: at, time: 0, intro: at ? 1 : 0, spinX: 0, spinY: 0, mx: 0, my: 0 });
 
-        let raf = 0;
-        let p = -1;
-        let last = 0;
-        let slow = 0;
         const t0 = performance.now();
-        const frame = (now: number) => {
-          raf = requestAnimationFrame(frame);
-          const dt = now - last;
-          last = now;
-          if (!visible) return;
-          // if frames keep arriving late, give up a little sharpness for speed
-          if (now - t0 > 2500 && dt < 100) {
-            slow += dt > 18 ? 1 : -0.6;
-            if (slow < 0) slow = 0;
-            if (slow > 20 && quality > 0.76) {
-              slow = 0;
-              quality = Math.max(0.76, quality - 0.08);
-              fit();
-            }
-          }
-          const r = el.getBoundingClientRect();
-          const target = clamp01(-r.top / (r.height - window.innerHeight));
-          p = p < 0 ? target : p + (target - p) * 0.12;
+        const halt = runFilm(el, cv, scene, (p, now) => {
           if (!spin.held) {
             spin.x += spin.vx;
             spin.y += spin.vy;
@@ -138,13 +98,10 @@ export default function Opening() {
           show(intro.current, ease(clamp01(started * 2 - 1.2)) * (1 - ease(clamp01((p - 0.04) / 0.07))), 20);
           show(beats.current[0], band(p, 0.61, 0.65, 0.75, 0.78), 24);
           show(beats.current[1], band(p, 0.79, 0.83, 0.95, 0.99), 24);
-        };
-        raf = requestAnimationFrame(frame);
+        });
         setReady(true);
         stop = () => {
-          cancelAnimationFrame(raf);
-          ro.disconnect();
-          io.disconnect();
+          halt();
           window.removeEventListener("pointermove", move);
           scene.dispose();
         };

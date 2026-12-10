@@ -17,6 +17,15 @@ interface Result {
   margin: string;
 }
 
+// Shown while the feed is quiet, so the off-season still has something to say.
+const LAST_WIN: Result = {
+  id: "final-2026",
+  oppShort: "GT",
+  rcbScore: "161/5",
+  oppScore: "155/8",
+  margin: "Won by 5 wickets, Kohli 75 not out",
+};
+
 const when = (ts: number) =>
   new Date(ts).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
@@ -40,11 +49,16 @@ export default function Fixtures() {
     };
   }, []);
 
+  const quiet = upcoming.length + results.length === 0;
+
   return (
-    <section aria-label="Match Centre" className={`${s.section} ${upcoming.length + results.length === 0 ? s.slim : ""}`}>
+    <section aria-label="Match Centre" className={s.section}>
       <h2>Fixtures</h2>
       {upcoming.length === 0 && (
-        <p className={s.lead}>No matches scheduled at the moment. The next ones will appear here as soon as they are announced.</p>
+        <p className={s.lead}>
+          Nothing scheduled yet. New matches will appear here once they are announced.
+          {quiet && " Until then, here is how the last one ended."}
+        </p>
       )}
       <ul className={s.matches}>
         {upcoming.map((f) => (
@@ -54,9 +68,9 @@ export default function Fixtures() {
             <time>{when(f.kickoff)}</time>
           </li>
         ))}
-        {results.map((r) => (
+        {(quiet ? [LAST_WIN] : results).map((r) => (
           <li key={r.id}>
-            <strong>RCB v {r.oppShort}</strong>
+            <strong>RCB v {r.oppShort}{quiet && ", 2026 final"}</strong>
             <span>
               {r.rcbScore} and {r.oppScore}
             </span>
