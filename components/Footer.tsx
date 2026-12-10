@@ -40,7 +40,7 @@ export default function Footer() {
   return (
     <footer
       style={{
-        background: "linear-gradient(to bottom, #0C0A09 0%, #0A0807 100%)",
+        background: "linear-gradient(to bottom, #0A0B10 0%, #0A0807 100%)",
         borderTop: "1px solid rgba(200,16,46,0.12)",
       }}
       aria-label="Site footer"
@@ -48,7 +48,7 @@ export default function Footer() {
       <div className="mx-auto max-w-site px-6 md:px-10" style={{ paddingTop: "min(10vh, 96px)", paddingBottom: "2.5rem" }}>
         {/* Sign-off */}
         <p
-          className="impact impact-edge-crimson"
+          className="impact "
           style={{ fontSize: "var(--fs-display)", color: CREAM }}
         >
           Ee Sala Cup <span style={{ color: GOLD }}>Namde</span>.
@@ -56,7 +56,7 @@ export default function Footer() {
         {/* the same chant in its own script, closing the loop the hero opened */}
         <p
           style={{
-            fontFamily: "var(--font-kannada), sans-serif",
+            fontFamily: "var(--font-anek), sans-serif",
             fontSize: "var(--fs-lead)",
             fontWeight: 700,
             letterSpacing: "var(--ls-tight)",
@@ -68,7 +68,7 @@ export default function Footer() {
           ಈ ಸಲ ಕಪ್ ನಮ್ದೇ
         </p>
         <p
-          className="mt-4 font-inter"
+          className="mt-4 "
           style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}8C`, maxWidth: "44ch" }}
         >
           A fan-made tribute to eighteen years of heartbreak, and the glory that
@@ -89,13 +89,13 @@ export default function Footer() {
                   display: "flex", alignItems: "center", justifyContent: "center",
                   border: `1.5px solid ${GOLD}70`,
                   background: "radial-gradient(120% 120% at 50% 0%, rgba(200,16,46,0.14), transparent 70%), #100E0C",
-                  fontFamily: "var(--font-display), sans-serif",
+                  fontFamily: "var(--font-anek), sans-serif",
                   fontSize: "0.75rem", color: "var(--crimson-label)",
                 }}
               >
                 RCB
               </span>
-              <span style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, lineHeight: 1.4 }}>
+              <span style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: `${CREAM}8C`, lineHeight: 1.4 }}>
                 Royal Challengers<br />Bengaluru
               </span>
             </div>
@@ -117,7 +117,7 @@ export default function Footer() {
 
           {/* Explore */}
           <div>
-            <h3 style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, marginBottom: "1rem" }}>
+            <h3 style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: `${CREAM}8C`, marginBottom: "1rem" }}>
               Explore
             </h3>
             <ul className="flex flex-col gap-3">
@@ -133,10 +133,10 @@ export default function Footer() {
 
           {/* Honours */}
           <div>
-            <h3 style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, marginBottom: "1rem" }}>
+            <h3 style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: `${CREAM}8C`, marginBottom: "1rem" }}>
               Honours
             </h3>
-            <ul className="flex flex-col gap-3" style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.82rem", color: `${CREAM}8C` }}>
+            <ul className="flex flex-col gap-3" style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.82rem", color: `${CREAM}8C` }}>
               <li>🏆 IPL Champions · 2025</li>
               <li>🏆 IPL Champions · 2026</li>
               <li style={{ color: `${CREAM}8C` }}>Runners-up · 2009, 2011, 2016</li>
@@ -145,7 +145,7 @@ export default function Footer() {
 
           {/* Back to top */}
           <div className="flex flex-col items-start justify-start">
-            <h3 style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, marginBottom: "1rem" }}>
+            <h3 style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: `${CREAM}8C`, marginBottom: "1rem" }}>
               The Roar
             </h3>
             <button className="ft-top" onClick={() => scrollTo(null)}>
@@ -159,10 +159,10 @@ export default function Footer() {
           className="mt-14 flex flex-col gap-2 border-t pt-6 sm:flex-row sm:items-center sm:justify-between"
           style={{ borderColor: "rgba(255,255,255,0.07)" }}
         >
-          <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.68rem", color: `${CREAM}8C`, letterSpacing: "var(--ls-tight)" }}>
+          <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", color: `${CREAM}8C`, letterSpacing: "var(--ls-tight)" }}>
             © 2026 · A fan tribute. Not affiliated with RCB, IPL or the BCCI.
           </p>
-          <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.68rem", color: `${CREAM}8C`, letterSpacing: "var(--ls-tight)" }}>
+          <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", color: `${CREAM}8C`, letterSpacing: "var(--ls-tight)" }}>
             Built with <span style={{ color: "var(--crimson-label)" }}>♥</span> in Bengaluru
           </p>
         </div>

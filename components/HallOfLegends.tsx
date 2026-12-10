@@ -22,7 +22,7 @@ interface Legend {
 
 const GOLD = "#C8102E";
 const RED = "#C8102E";
-const INK = "#0C0A09";
+const INK = "#0A0B10";
 // Page stock. A shade lighter than the card faces (#F2EBDD -> #E4D8C4) so the
 // panels sit fractionally warmer than the page behind them; the 3px ink edge
 // does the real separating, exactly as it does on a printed page.
@@ -146,17 +146,17 @@ function LegendCard({ legend }: { legend: Legend }) {
 
           <div className="relative mt-auto flex flex-col gap-2" style={{ padding: "1.9rem" }}>
             <span
-              className="font-inter uppercase"
-              style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: accent, opacity: 0.85 }}
+              className=""
+              style={{ fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: accent, opacity: 0.85 }}
             >
               No. {legend.jersey}
             </span>
-            <h3 className="impact text-3xl" style={{ color: "#0C0A09" }}>
+            <h3 className="impact text-3xl" style={{ color: "#0A0B10" }}>
               {legend.name}
             </h3>
             {/* was 0.5 alpha, which measured 2.86:1 on the card stock and
                 failed AA for text this small */}
-            <span className="font-inter" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-tight)", color: "rgba(58,42,28,0.82)" }}>
+            <span className="" style={{ fontSize: "0.88rem", letterSpacing: "var(--ls-tight)", color: "rgba(58,42,28,0.82)" }}>
               Hover or focus for career stats
             </span>
           </div>
@@ -169,7 +169,7 @@ function LegendCard({ legend }: { legend: Legend }) {
               <span className="impact text-2xl" style={{ color: accent }}>
                 {legend.nickname}
               </span>
-              <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
+              <span className="" style={{ fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
                 {legend.years}
               </span>
             </div>
@@ -181,17 +181,17 @@ function LegendCard({ legend }: { legend: Legend }) {
                   className="flex items-baseline justify-between py-2.5"
                   style={{ borderColor: "rgba(70,50,35,0.14)" }}
                 >
-                  <span className="font-inter uppercase" style={{ fontSize: "0.65rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
+                  <span className="" style={{ fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: "var(--paper-ink-2)" }}>
                     {s.label}
                   </span>
-                  <span className="impact text-2xl" style={{ color: "#0C0A09" }}>
+                  <span className="impact text-2xl" style={{ color: "#0A0B10" }}>
                     {s.value}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="mt-auto border-l-2 pl-4 font-inter italic leading-snug"
+            <p className="mt-auto border-l-2 pl-4 italic leading-snug"
               style={{ borderColor: accent, fontSize: "0.875rem", lineHeight: 1.75, color: "rgba(38,26,16,0.82)" }}
             >
               {legend.quote}
@@ -286,10 +286,9 @@ export default function HallOfLegends() {
   };
 
   const label: React.CSSProperties = {
-    fontFamily: "var(--font-mono), Consolas, monospace",
-    fontSize: "0.62rem",
+    fontFamily: "var(--font-anek), sans-serif",
+    fontSize: "0.88rem",
     letterSpacing: "var(--ls-label)",
-    textTransform: "uppercase",
   };
 
   return (
@@ -300,7 +299,7 @@ export default function HallOfLegends() {
     <section
       ref={sectionRef}
       className="relative w-full"
-      style={{ backgroundColor: PAPER, color: INK }}
+      style={{ backgroundColor: PAPER, color: INK, minHeight: panned ? "100vh" : undefined }}
       data-theme="light"
       aria-label="Hall of Legends"
     >
@@ -310,18 +309,6 @@ export default function HallOfLegends() {
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{ backgroundImage: GRAIN, backgroundSize: "140px 140px", opacity: 0.16, mixBlendMode: "multiply" }}
-      />
-
-      {/* Heavy screentone bleeding off the top edge, the way an inker lays
-          tone into the margin of a page. */}
-      <div
-        aria-hidden
-        className="tone tone-coarse pointer-events-none absolute inset-x-0 top-0 h-56"
-        style={{
-          color: "rgba(12,10,9,0.5)",
-          WebkitMaskImage: "linear-gradient(to bottom, #000, transparent)",
-          maskImage: "linear-gradient(to bottom, #000, transparent)",
-        }}
       />
 
       {/* A pinned section has to fit the viewport exactly, so the header
@@ -349,16 +336,14 @@ export default function HallOfLegends() {
           style={{
             fontSize: "var(--fs-display)",
             color: INK,
-            textShadow: `5px 5px 0 ${RED}`,
           }}
         >
-          Legends of the{" "}
-          <span style={{ color: RED, textShadow: `5px 5px 0 ${INK}` }}>Den</span>.
+          Legends of the den.
         </h2>
-        <p className="mt-6 max-w-[52ch] font-inter" style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "rgba(12,10,9,0.66)" }}>
+        <p className="mt-6 max-w-[52ch] " style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "rgba(12,10,9,0.66)" }}>
           {panned
-            ? "The names that lit up the Chinnaswamy. Keep scrolling to read across, then hover a card to turn it over."
-            : "The names that lit up the Chinnaswamy. Drag through the gallery, then hover a card to turn it over."}
+            ? "The names that lit up the Chinnaswamy. Hover a card to turn it over."
+            : "The names that lit up the Chinnaswamy. Tap a card to turn it over."}
         </p>
       </div>
 
@@ -369,7 +354,8 @@ export default function HallOfLegends() {
         ref={rowRef}
         className={`${styles.row} ${dragging ? styles.dragging : ""} ${
           panned ? styles.panned : ""
-        } px-6 md:px-10`}
+        }`}
+        style={{ paddingInline: "var(--gutter)" }}
         onMouseDown={panned ? undefined : onDown}
         onMouseMove={panned ? undefined : onMove}
         onMouseUp={panned ? undefined : endDrag}

@@ -1,8 +1,4 @@
-"use client";
-
-const INK = "#0C0A09";
-const CREAM = "#F5F0E8";
-const RED = "#C8102E";
+import styles from "./SquadGrid.module.css";
 
 type Role = "Batter" | "All-rounder" | "Wicketkeeper" | "Bowler";
 
@@ -30,102 +26,34 @@ const SQUAD: Player[] = [
   { name: "Suyash Sharma", role: "Bowler" },
 ];
 
-const GRAIN =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+const GROUPS: { title: string; role: Role }[] = [
+  { title: "Batters", role: "Batter" },
+  { title: "Keepers", role: "Wicketkeeper" },
+  { title: "All-rounders", role: "All-rounder" },
+  { title: "Bowlers", role: "Bowler" },
+];
 
-const label: React.CSSProperties = {
-  fontFamily: "var(--font-mono), Consolas, monospace",
-  fontSize: "0.62rem",
-  letterSpacing: "var(--ls-label)",
-  textTransform: "uppercase",
-};
-
-function Row({ player, index }: { player: Player; index: number }) {
-  return (
-    <div
-      className="sqs-row flex items-baseline gap-4 py-4"
-      style={{ borderBottom: "1px solid rgba(245,240,232,0.14)" }}
-    >
-      <span
-        style={{
-          fontFamily: "var(--font-display), sans-serif",
-          fontSize: "0.95rem",
-          color: "var(--ink-3)",
-          minWidth: "2ch",
-          letterSpacing: "var(--ls-tight)",
-        }}
-      >
-        {String(index).padStart(2, "0")}
-      </span>
-      <span
-        className="impact"
-        style={{ fontSize: "var(--fs-title)", color: CREAM, flex: 1 }}
-      >
-        {player.name}
-      </span>
-      <span style={{ ...label, color: "var(--ink-3)", whiteSpace: "nowrap", textAlign: "right" }}>
-        {player.captain && <span style={{ color: "var(--crimson-label)" }}>Captain · </span>}
-        {player.role}
-      </span>
-    </div>
-  );
-}
-
+/**
+ * The squad set like a selection poster: one run of names per role, as large
+ * as the screen allows, on the green of the outfield.
+ */
 export default function SquadGrid() {
-  const half = Math.ceil(SQUAD.length / 2);
-  const columns = [SQUAD.slice(0, half), SQUAD.slice(half)];
-
   return (
-    <section
-      aria-label="Current Squad"
-      className="relative w-full overflow-hidden"
-      style={{ backgroundColor: INK, color: CREAM }}
-    >
-      {/* film grain — screen blend so it reads on a dark page */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{ backgroundImage: GRAIN, backgroundSize: "140px 140px", opacity: 0.05, mixBlendMode: "screen" }}
-      />
-
-      <div
-        className="relative mx-auto max-w-site px-6 md:px-10"
-        style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
-      >
-        {/* Masthead rule */}
-        <div className="flex items-center gap-4">
-          <span style={{ flex: 1, height: 2, background: "rgba(245,240,232,0.2)" }} />
-          <span style={{ ...label, color: "var(--ink-3)" }}>IPL 2026</span>
+    <section aria-label="Current Squad" className={styles.wrap}>
+      <h2 className={styles.heading}>The 2026 squad</h2>
+      {GROUPS.map((g) => (
+        <div key={g.role} className={styles.group}>
+          <h3>{g.title}</h3>
+          <ul>
+            {SQUAD.filter((p) => p.role === g.role).map((p) => (
+              <li key={p.name}>
+                {p.name}
+                {p.captain && <small>captain</small>}
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {/* Headline + standfirst */}
-        <div className="mt-10 flex flex-wrap items-end justify-between gap-6">
-          <h2
-            className="impact impact-edge-crimson"
-            style={{ fontSize: "var(--fs-display)", color: CREAM }}
-          >
-            The Team <span className="impact-accent" style={{ color: RED }}>Sheet</span>.
-          </h2>
-          <p
-            className="font-inter"
-            style={{ fontSize: "0.95rem", lineHeight: 1.6, color: "var(--ink-3)", maxWidth: "34ch" }}
-          >
-            Fourteen names carrying red and gold into battle, the squad chasing
-            a third star.
-          </p>
-        </div>
-
-        {/* Team-sheet index */}
-        <div className="mt-14 flex flex-col gap-x-16 sm:flex-row">
-          {columns.map((col, c) => (
-            <div key={c} className="flex-1">
-              {col.map((p, i) => (
-                <Row key={p.name} player={p} index={c * half + i + 1} />
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
+      ))}
     </section>
   );
 }

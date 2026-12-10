@@ -10,10 +10,8 @@ const NAV_OFFSET = 60; // scroll offset under the fixed navbar (same as Navbar)
 
 // label → the section's aria-label (same addressing scheme as Navbar/Footer)
 const SECTIONS: { label: string; target: string }[] = [
-  { label: "Match Centre", target: "Match Centre" },
-  { label: "The Wait", target: "The Wait" },
-  { label: "The Final", target: "The Final" },
   { label: "Seasons", target: "RCB season timeline, 2008 to 2026" },
+  { label: "Match Centre", target: "Match Centre" },
   { label: "Legends", target: "Hall of Legends" },
   { label: "Squad", target: "Current Squad" },
   { label: "Wallpapers", target: "Wallpapers Vault" },

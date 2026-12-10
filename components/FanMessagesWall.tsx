@@ -115,7 +115,7 @@ function ScrollColumn({
       >
         <p
           style={{
-            fontFamily: "var(--font-inter), system-ui, sans-serif",
+            fontFamily: "var(--font-anek), sans-serif",
             fontSize: "0.875rem",
             lineHeight: 1.75,
             color: glowing ? CREAM : `${CREAM}BF`,
@@ -225,7 +225,7 @@ export default function FanMessagesWall() {
           background: #12100E;
           border: 1px solid rgba(255,255,255,0.1);
           color: ${CREAM};
-          font-family: var(--font-inter), system-ui, sans-serif;
+          font-family: var(--font-anek), sans-serif;
           font-size: 14px;
           padding: 13px 18px;
           flex: 1;
@@ -244,11 +244,10 @@ export default function FanMessagesWall() {
         .fm-submit {
           background: ${RED};
           color: #fff;
-          font-family: var(--font-mono), Consolas, monospace;
+          font-family: var(--font-anek), sans-serif;
           font-size: 11px;
           font-weight: 700;
-          letter-spacing: 0.2em;
-          text-transform: uppercase;
+          letter-spacing: 0;
           padding: 13px 28px;
           border: none;
           cursor: pointer;
@@ -266,7 +265,7 @@ export default function FanMessagesWall() {
       `}</style>
 
       <section
-        style={{ backgroundColor: "#0C0A09" }}
+        style={{ backgroundColor: "#0A0B10" }}
         aria-label="The 12th Man Speaks"
         className="relative w-full overflow-hidden"
       >
@@ -276,13 +275,13 @@ export default function FanMessagesWall() {
         >
           {/* ── Heading ── */}
           <h2
-            className="impact impact-edge-crimson text-[#F5F0E8]"
+            className="impact text-[#F5F0E8]"
             style={{ fontSize: "var(--fs-display)" }}
           >
-            You are the <span className="impact-accent" style={{ color: RED }}>difference</span>.
+            You are the difference.
           </h2>
           <p
-            className="mt-4 font-inter"
+            className="mt-4 "
             style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}8C` }}
           >
             A million voices. One colour. Forever red.
@@ -303,7 +302,7 @@ export default function FanMessagesWall() {
                 right: 0,
                 height: "90px",
                 background:
-                  "linear-gradient(to bottom, #0C0A09 0%, transparent 100%)",
+                  "linear-gradient(to bottom, #0A0B10 0%, transparent 100%)",
                 zIndex: 2,
                 pointerEvents: "none",
               }}
@@ -318,7 +317,7 @@ export default function FanMessagesWall() {
                 right: 0,
                 height: "90px",
                 background:
-                  "linear-gradient(to top, #0C0A09 0%, transparent 100%)",
+                  "linear-gradient(to top, #0A0B10 0%, transparent 100%)",
                 zIndex: 2,
                 pointerEvents: "none",
               }}
@@ -357,10 +356,9 @@ export default function FanMessagesWall() {
           <div className="mt-8">
             <p
               style={{
-                fontFamily: "var(--font-mono), Consolas, monospace",
-                fontSize: "0.65rem",
+                fontFamily: "var(--font-anek), sans-serif",
+                fontSize: "0.88rem",
                 letterSpacing: "var(--ls-label)",
-                textTransform: "uppercase",
                 color: "var(--crimson-label)",
                 marginBottom: "10px",
               }}

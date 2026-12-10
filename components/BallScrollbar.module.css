@@ -185,10 +185,9 @@
   top: 50%;
   transform: translateY(-50%);
   white-space: nowrap;
-  font-family: var(--font-mono), Consolas, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--font-anek), sans-serif;
+  font-size: 0.88rem;
+  letter-spacing: 0;
   color: #f5f0e8;
   background: rgba(12, 10, 9, 0.85);
   border: 1px solid rgba(200, 16, 46, 0.4);

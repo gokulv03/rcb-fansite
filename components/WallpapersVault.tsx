@@ -159,9 +159,9 @@ export default function WallpapersVault() {
           background: rgba(10,10,12,0.5);
           backdrop-filter: blur(8px);
           padding: 5px 12px;
-          font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+          font-size: 0.88rem; letter-spacing: 0;
           color: ${CREAM};
-          font-family: var(--font-mono), Consolas, monospace;
+          font-family: var(--font-anek), sans-serif;
           white-space: nowrap;
         }
         .wv-pill-dot { width: 5px; height: 5px; border-radius: 50%; background: ${GOLD}; }
@@ -217,8 +217,8 @@ export default function WallpapersVault() {
         .wv-dl-btn {
           display: inline-flex; align-items: center; gap: 10px;
           background: ${GOLD}; color: #fff;
-          font-family: var(--font-mono), Consolas, monospace;
-          font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+          font-family: var(--font-anek), sans-serif;
+          font-size: 0.88rem; font-weight: 700; letter-spacing: 0;
           padding: 13px 28px; border: none; border-radius: 2px;
           cursor: pointer; text-decoration: none;
           transition: background 0.2s ease;
@@ -226,7 +226,7 @@ export default function WallpapersVault() {
         .wv-dl-btn:hover { background: #e2333f; }
       `}</style>
 
-      <section style={{ backgroundColor: "#0C0A09" }} aria-label="Wallpapers Vault" className="relative w-full overflow-hidden">
+      <section style={{ backgroundColor: "#0A0B10" }} aria-label="Wallpapers Vault" className="relative w-full overflow-hidden">
         <div
           className="relative mx-auto max-w-site px-6 md:px-10"
           style={{ paddingTop: "min(12vh, 120px)", paddingBottom: "min(12vh, 120px)" }}
@@ -238,14 +238,14 @@ export default function WallpapersVault() {
           <div>
             <div>
               <h2
-                className="impact impact-edge-crimson text-[#F5F0E8]"
+                className="impact text-[#F5F0E8]"
                 style={{ fontSize: "var(--fs-display)" }}
               >
-                Wear the <span className="impact-accent" style={{ color: "#C8102E" }}>red</span>.
+                Wear the red.
               </h2>
             </div>
             <p
-              className="mt-6 max-w-[46ch] font-inter"
+              className="mt-6 max-w-[46ch] "
               style={{ fontSize: "0.875rem", lineHeight: 1.75, color: `${CREAM}8C` }}
             >
               Red and gold, sized for every screen. Tap a frame to preview and
@@ -289,10 +289,10 @@ export default function WallpapersVault() {
                     </div>
 
                     <div style={{ position: "absolute", left: 18, right: 18, bottom: 16, zIndex: 2 }}>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
                         {card.subject ?? card.label}
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
                         {card.ratio} · {wide ? "Desktop" : "Phone"}
                       </p>
                     </div>
@@ -305,7 +305,7 @@ export default function WallpapersVault() {
                 return (
                   <div
                     key={card.id}
-                    className={`wv-card wv-live cel ${ratioClass}`}
+                    className={`wv-card wv-live ${ratioClass}`}
                     style={{ animationDelay: `${i * 45}ms` }}
                     onClick={() => setSelectedCard(card)}
                     role="button"
@@ -328,10 +328,10 @@ export default function WallpapersVault() {
                     </div>
 
                     <div style={{ position: "absolute", left: 18, right: 18, bottom: 16 }}>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.95rem", fontWeight: 600, color: CREAM, margin: 0, lineHeight: 1.2 }}>
                         {card.subject ?? "Virat Kohli"}
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.62rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: "var(--crimson-label)", opacity: 0.75, marginTop: 4 }}>
                         {card.ratio} · {wide ? "Desktop" : "Phone"}
                       </p>
                     </div>
@@ -355,10 +355,10 @@ export default function WallpapersVault() {
                   <div className="wv-slot">
                     <span className="wv-slot-icon"><ImageGlyph size={24} /></span>
                     <div>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 600, color: `${CREAM}BF`, margin: 0 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.8rem", fontWeight: 600, color: `${CREAM}BF`, margin: 0 }}>
                         Add wallpaper
                       </p>
-                      <p style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: "0.6rem", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: `${CREAM}8C`, marginTop: 5 }}>
+                      <p style={{ fontFamily: "var(--font-anek), sans-serif", fontSize: "0.88rem", letterSpacing: "var(--ls-label)", color: `${CREAM}8C`, marginTop: 5 }}>
                         {wide ? "Desktop · 16:9" : "Phone · 9:16"}
                       </p>
                     </div>
@@ -413,7 +413,7 @@ export default function WallpapersVault() {
                 <span className="wv-pill" style={{ marginBottom: "0.85rem" }}>
                   <span className="wv-pill-dot" />{selectedCard.label}
                 </span>
-                <h3 style={{ fontFamily: "var(--font-inter), system-ui, sans-serif", fontWeight: 600, fontSize: "1.4rem", color: CREAM, margin: "0 0 1.1rem", lineHeight: 1.1 }}>
+                <h3 style={{ fontFamily: "var(--font-anek), sans-serif", fontWeight: 600, fontSize: "1.4rem", color: CREAM, margin: "0 0 1.1rem", lineHeight: 1.1 }}>
                   {selectedCard.subject ?? "Virat Kohli"}
                 </h3>
                 <a className="wv-dl-btn" href={selectedCard.image} download={`rcb-${selectedCard.label.toLowerCase().replace(/\s+/g, "-")}-${selectedCard.id}${selectedCard.image.slice(selectedCard.image.lastIndexOf("."))}`}>

@@ -49,7 +49,7 @@ export default function Navbar() {
           right: 0,
           zIndex: 60,
           height: NAV_H,
-          background: scrolled ? "rgba(10,10,10,0.72)" : "transparent",
+          background: scrolled ? "rgba(7,8,13,0.86)" : "transparent",
           backdropFilter: scrolled ? "blur(12px)" : "none",
           WebkitBackdropFilter: scrolled ? "blur(12px)" : "none",
           borderBottom: scrolled ? "1px solid rgba(200,16,46,0.12)" : "1px solid transparent",
@@ -87,10 +87,9 @@ export default function Navbar() {
             <span
               className="hidden sm:block text-left"
               style={{
-                fontFamily: "var(--font-inter), system-ui, sans-serif",
-                fontSize: "0.6rem",
+                fontFamily: "var(--font-anek), sans-serif",
+                fontSize: "0.88rem",
                 letterSpacing: "var(--ls-label)",
-                textTransform: "uppercase",
                 color: `${CREAM}8C`,
                 lineHeight: 1.4,
               }}
@@ -108,24 +107,6 @@ export default function Navbar() {
                 {l.label}
               </button>
             ))}
-            <span
-              className="hidden items-center gap-2 lg:flex"
-              style={{
-                marginLeft: 6,
-                padding: "6px 13px",
-                borderRadius: 2,
-                border: `1px solid ${GOLD}45`,
-                background: "rgba(200,16,46,0.06)",
-                fontFamily: "var(--font-inter), system-ui, sans-serif",
-                fontSize: "0.6rem",
-                letterSpacing: "var(--ls-label)",
-                textTransform: "uppercase",
-                color: "var(--crimson-label)",
-                whiteSpace: "nowrap",
-              }}
-            >
-              🏆 2× Champions
-            </span>
           </div>
 
           {/* Mobile burger */}
@@ -166,10 +147,9 @@ export default function Navbar() {
                   border: "none",
                   borderBottom: "1px solid rgba(255,255,255,0.06)",
                   color: `${CREAM}BF`,
-                  fontFamily: "var(--font-inter), system-ui, sans-serif",
+                  fontFamily: "var(--font-anek), sans-serif",
                   fontSize: "0.8rem",
                   letterSpacing: "var(--ls-tight)",
-                  textTransform: "uppercase",
                   cursor: "pointer",
                 }}
               >

@@ -13,10 +13,6 @@ const config: Config = {
         "rcb-maroon": "#B22222",
         "rcb-gold": "#F5C518",
       },
-      fontFamily: {
-        inter: ["var(--font-inter)", "system-ui", "sans-serif"],
-        impact: ["var(--font-impact)", "Impact", "sans-serif"],
-      },
       maxWidth: {
         // Shared page frame. Stays 1152px on laptops (unchanged), then grows
         // on large/ultrawide monitors so content never strands in the middle,

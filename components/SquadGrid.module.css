@@ -1,0 +1,52 @@
+.wrap {
+  padding: clamp(5.5rem, 13vh, 9rem) var(--gutter);
+  /* mowing stripes, straight off the film's outfield */
+  background: repeating-linear-gradient(100deg, #1f4d22 0 9vw, #235627 9vw 18vw);
+  color: #f3efd9;
+}
+.heading {
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+  font-weight: 600;
+  margin-bottom: clamp(2rem, 5vh, 3.5rem);
+}
+.group {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  column-gap: 2rem;
+  padding: clamp(1rem, 2.2vh, 1.6rem) 0;
+}
+.group h3 {
+  padding-top: 0.5em;
+  font-size: 1.1rem;
+  color: #cfe0b8;
+}
+.group ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.45em;
+  font-weight: 800;
+  font-stretch: 75%;
+  font-size: clamp(2.3rem, 5.6vw, 6rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+.group li {
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.group ul:hover li:not(:hover) {
+  color: rgba(243, 239, 217, 0.42);
+}
+.group small {
+  margin-left: 0.5em;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  color: #f0bd4a;
+}
+@media (max-width: 767px) {
+  .group {
+    grid-template-columns: 1fr;
+  }
+}
