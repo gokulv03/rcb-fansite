@@ -1,6 +1,6 @@
 .film {
   position: relative;
-  height: 460vh;
+  height: 680vh;
 }
 .stage {
   position: sticky;
@@ -8,8 +8,15 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  /* the faintest pool of light behind the ball, so black has some depth */
-  background: radial-gradient(60vw 60vw at 72% 46%, #171312, var(--bg) 70%);
+}
+/* hand the film over to the page without a seam */
+.film .stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22vh;
+  pointer-events: none;
+  background: linear-gradient(transparent, var(--bg));
 }
 .canvas {
   position: absolute;
@@ -17,78 +24,73 @@
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 1.6s ease;
+  transition: opacity 0.8s ease;
+  touch-action: pan-y;
 }
 .canvas[data-ready="true"] {
   opacity: 1;
 }
+.canvas[data-grab="true"] {
+  cursor: grab;
+}
+.canvas[data-grab="true"]:active {
+  cursor: grabbing;
+}
 
-.title {
+.intro {
   position: absolute;
-  left: var(--gutter);
-  bottom: clamp(3rem, 11vh, 7rem);
-  max-width: 44rem;
+  z-index: 1;
+  inset: auto var(--gutter) clamp(1.8rem, 5vh, 3rem);
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  font-size: clamp(1.05rem, 1.2vw, 1.2rem);
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
 }
-.title h1 {
-  max-width: 9ch;
-  font-size: clamp(3.4rem, 7.8vw, 8.4rem);
-  font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.045em;
+.intro p {
+  max-width: 30ch;
 }
-.title p {
-  margin-top: 1.4rem;
-  max-width: 32ch;
-  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
-  line-height: 1.5;
-  color: var(--soft);
+.hint {
+  color: var(--foil);
+  text-align: right;
 }
 
 .beats li {
   position: absolute;
+  z-index: 1;
   left: var(--gutter);
-  top: 50%;
-  margin-top: -9rem;
+  bottom: clamp(2.5rem, 8vh, 5rem);
   display: flex;
   flex-direction: column;
   opacity: 0;
   visibility: hidden;
 }
-.year {
-  font-size: clamp(5.5rem, 13.5vw, 14rem);
-  font-weight: 300;
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  margin-left: -0.04em;
-}
 .beats strong {
-  margin-top: 1.1rem;
-  font-size: clamp(1.5rem, 2.3vw, 2.3rem);
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.4rem, 5vw, 5.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
 }
 .beats li > span:last-child {
-  margin-top: 0.4rem;
-  max-width: 26ch;
+  margin-top: 0.8rem;
+  max-width: 30ch;
+  font-size: clamp(1.05rem, 1.3vw, 1.3rem);
   line-height: 1.45;
-  font-size: 1.1rem;
-  color: var(--soft);
-}
-.year {
-  color: var(--foil);
+  color: #cfc8be;
 }
 
 @media (max-width: 767px) {
   .film {
-    height: 400vh;
+    height: 560vh;
   }
-  .stage {
-    background: radial-gradient(90vw 90vw at 55% 33%, #171312, var(--bg) 75%);
+  .intro {
+    flex-direction: column;
+    gap: 0.6rem;
   }
-  .beats li {
-    top: auto;
-    margin: 0;
-    bottom: clamp(3rem, 11vh, 7rem);
+  .hint {
+    text-align: left;
   }
 }
 
@@ -104,25 +106,29 @@
   object-fit: cover;
   object-position: 60% 50%;
 }
-.static .title {
-  top: 0;
-  bottom: auto;
-  height: 89vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+.stillTitle {
+  position: absolute;
+  top: 89vh;
+  left: var(--gutter);
+  max-width: 9ch;
+  transform: translateY(-100%);
+  font-size: clamp(3.4rem, 7.8vw, 8.4rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
 }
 .static .beats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: 3rem 2rem;
 }
 .static .beats li {
   position: static;
-  margin: 0;
   opacity: 1;
   visibility: visible;
 }
 .static .year {
-  font-size: 5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.4rem;
+  color: var(--foil);
 }

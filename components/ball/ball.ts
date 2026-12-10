@@ -8,8 +8,6 @@ import * as THREE from "three";
  * The seam runs round the equator (y = 0).
  */
 
-const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
-
 /** Tileable leather grain as a normal map (height kept in alpha). */
 function leatherNormals(size = 512) {
   let s = 7;
@@ -86,7 +84,7 @@ function stampTexture() {
 }
 
 /** The studio: black walls and a handful of softboxes, baked for reflections. */
-function studio(renderer: THREE.WebGLRenderer) {
+export function studio(renderer: THREE.WebGLRenderer) {
   const s = new THREE.Scene();
   s.background = new THREE.Color("#020202");
   const box = (w: number, h: number, pos: [number, number, number], color: string, power: number) => {
@@ -170,45 +168,9 @@ const LEATHER_NORMAL = /* glsl */ `#include <normal_fragment_maps>
     normal = normalize(normal + normalMatrix * bump);
   }`;
 
-export interface BallPose {
-  /** ball centre, in screen halves from the middle (-1..1) */
-  x: number;
-  y: number;
-  /** ball radius as a share of the viewport's short side */
-  size: number;
-  rx: number;
-  ry: number;
-  rz: number;
-  /** turns the softboxes round the ball, which sweeps the highlights */
-  light: number;
-  /** overall exposure */
-  glow: number;
-}
-
-export function createBall(canvas: HTMLCanvasElement, small: boolean) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-
-  const scene = new THREE.Scene();
-  const env = studio(renderer);
-  scene.environment = env;
-  const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
-  camera.position.z = 9;
-
-  const key = new THREE.DirectionalLight("#fff0dc", 1.5);
-  key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
-  key.shadow.camera.near = 1;
-  key.shadow.camera.far = 10;
-  key.shadow.bias = -0.0004;
-  key.shadow.normalBias = 0.004;
-  scene.add(key, key.target);
-
+/** Ball of radius 1. `env` is the studio it reflects. */
+export function makeBall(env: THREE.Texture, small: boolean) {
   const ball = new THREE.Group();
-  scene.add(ball);
-
   const grain = leatherNormals();
   const stamp = stampTexture();
   const leather = new THREE.MeshPhysicalMaterial({ color: "#7c0a16", roughness: 0.46, clearcoat: 0.75, clearcoatRoughness: 0.17 });
@@ -279,46 +241,10 @@ export function createBall(canvas: HTMLCanvasElement, small: boolean) {
   stitches.castShadow = stitches.receiveShadow = true;
   ball.add(stitches);
 
-  let w = 1;
-  let h = 1;
-  const resize = (cw: number, ch: number) => {
-    w = cw;
-    h = ch;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small ? 1.75 : 2));
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-  };
-
-  const render = (p: BallPose) => {
-    const halfH = Math.tan((camera.fov * Math.PI) / 360) * 9;
-    const radius = (p.size * 2 * halfH * Math.min(w, h)) / h;
-    ball.scale.setScalar(radius);
-    ball.rotation.set(p.rx, p.ry, p.rz);
-    // shift the picture, not the ball, so it never shows skewed perspective
-    camera.setViewOffset(w, h, (-p.x * w) / 2, (p.y * h) / 2, w, h);
-    camera.updateProjectionMatrix();
-    scene.environmentRotation.set(0, p.light, 0);
-    scene.environmentIntensity = p.glow;
-    key.intensity = 1.5 * clamp01(p.glow);
-    key.position.set(Math.sin(p.light + 0.35) * 2.6, 4, Math.cos(p.light + 0.35) * 2.6);
-    const c = key.shadow.camera;
-    c.left = c.bottom = -radius * 1.1;
-    c.right = c.top = radius * 1.1;
-    c.updateProjectionMatrix();
-    renderer.render(scene, camera);
-  };
-
-  const dispose = () => {
-    ball.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (mesh.isMesh) {
-        mesh.geometry.dispose();
-        (mesh.material as THREE.Material).dispose();
-      }
-    });
-    [grain, stamp, env].forEach((t) => t.dispose());
-    renderer.dispose();
-  };
-
-  return { resize, render, dispose };
+  ball.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh) (mesh.material as THREE.MeshStandardMaterial).envMap = env;
+  });
+  const dispose = () => [grain, stamp].forEach((t) => t.dispose());
+  return { ball, dispose };
 }
