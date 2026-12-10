@@ -1,6 +1,6 @@
 .film {
   position: relative;
-  height: 820vh;
+  height: 460vh;
 }
 .stage {
   position: sticky;
@@ -68,46 +68,19 @@
   letter-spacing: -0.02em;
 }
 .beats li > span:last-child {
-  margin-top: 0.3rem;
+  margin-top: 0.4rem;
+  max-width: 26ch;
+  line-height: 1.45;
   font-size: 1.1rem;
   color: var(--soft);
 }
-.beats li:last-child .year,
-.beats li:last-child strong {
+.year {
   color: var(--foil);
-}
-
-.photo {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  visibility: hidden;
-  background: var(--bg);
-}
-.photo img {
-  object-fit: cover;
-  transform: scale(var(--zoom, 1));
-}
-.photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, var(--bg), transparent 45%);
-}
-.photo p {
-  position: absolute;
-  z-index: 1;
-  left: var(--gutter);
-  bottom: clamp(3rem, 11vh, 7rem);
-  max-width: 14ch;
-  font-size: clamp(2.2rem, 4.6vw, 4.8rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
 }
 
 @media (max-width: 767px) {
   .film {
-    height: 640vh;
+    height: 400vh;
   }
   .stage {
     background: radial-gradient(90vw 90vw at 55% 33%, #171312, var(--bg) 75%);
@@ -152,7 +125,4 @@
 }
 .static .year {
   font-size: 5rem;
-}
-.static .photo {
-  display: none;
 }

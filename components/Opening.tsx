@@ -5,26 +5,23 @@ import { useEffect, useRef, useState } from "react";
 import type { BallPose } from "./ball/scene";
 import styles from "./Opening.module.css";
 
-// RCB's four IPL finals.
-const FINALS = [
-  { year: 2009, result: "Lost by 6 runs", where: "Deccan Chargers, Johannesburg" },
-  { year: 2011, result: "Lost by 58 runs", where: "Chennai Super Kings, Chennai" },
-  { year: 2016, result: "Lost by 8 runs", where: "Sunrisers Hyderabad, at home in Bengaluru" },
-  { year: 2025, result: "Won by 6 runs", where: "Punjab Kings, Ahmedabad" },
+// The opening is for the wins. The lost finals get one line further down.
+const WINS = [
+  { year: 2025, result: "Champions of India", detail: "Won by 6 runs against Punjab Kings in Ahmedabad" },
+  { year: 2026, result: "Champions again", detail: "The cup stays in Bengaluru" },
 ];
 
 type Frame = BallPose & { p: number };
 const TURN = Math.PI * 2;
-// The room dims with each defeat, then comes back up for 2025.
 const FRAMES: Frame[] = [
   { p: 0, x: 0.44, y: 0.02, size: 0.46, rx: 0.5, ry: -0.18, rz: 0.36, light: 0.15, glow: 1 },
-  { p: 0.12, x: 0.44, y: 0, size: 0.48, rx: 0.42, ry: 0.15, rz: 0.4, light: 0.35, glow: 0.95 },
-  { p: 0.235, x: 0.46, y: 0, size: 0.6, rx: -0.42, ry: 1.7, rz: 0.3, light: 0.7, glow: 0.85 },
-  { p: 0.385, x: 0.46, y: 0.02, size: 0.64, rx: -0.12, ry: 3.1, rz: 0.5, light: 1.9, glow: 0.58 },
-  { p: 0.535, x: 0.52, y: 0, size: 0.6, rx: 0.55, ry: 4.75, rz: -0.35, light: 2.75, glow: 0.46 },
-  { p: 0.68, x: 0.42, y: 0, size: 0.56, rx: 0.56, ry: TURN, rz: 0.06, light: TURN + 0.1, glow: 1.12 },
-  { p: 0.8, x: 0.4, y: 0, size: 0.54, rx: 0.58, ry: TURN + 0.25, rz: 0.02, light: TURN + 0.4, glow: 1.12 },
-  { p: 1, x: 0.4, y: 0, size: 0.54, rx: 0.58, ry: TURN + 0.5, rz: 0, light: TURN + 0.6, glow: 1 },
+  { p: 0.12, x: 0.44, y: 0, size: 0.47, rx: 0.5, ry: 0, rz: 0.34, light: 0.3, glow: 1 },
+  // one full turn brings the 2025 stamp round to face you
+  { p: 0.36, x: 0.44, y: 0, size: 0.56, rx: 0.56, ry: TURN, rz: 0.06, light: TURN + 0.1, glow: 1.15 },
+  { p: 0.48, x: 0.44, y: 0, size: 0.55, rx: 0.58, ry: TURN + 0.15, rz: 0.04, light: TURN + 0.35, glow: 1.15 },
+  { p: 0.72, x: 0.44, y: 0, size: 0.56, rx: -0.42, ry: TURN + 1.7, rz: 0.3, light: TURN + 0.7, glow: 1.1 },
+  { p: 0.88, x: 0.44, y: 0, size: 0.57, rx: -0.4, ry: TURN + 2, rz: 0.34, light: TURN + 0.95, glow: 1.1 },
+  { p: 1, x: 0.44, y: 0.1, size: 0.52, rx: -0.3, ry: TURN + 2.5, rz: 0.4, light: TURN + 1.4, glow: 0.7 },
 ];
 const KEYS = ["x", "y", "size", "rx", "ry", "rz", "light", "glow"] as const;
 
@@ -51,7 +48,6 @@ export default function Opening() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const title = useRef<HTMLDivElement>(null);
   const beats = useRef<(HTMLLIElement | null)[]>([]);
-  const photo = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -75,7 +71,12 @@ export default function Opening() {
         const cv = canvas.current;
         if (dead || !el || !cv) return;
         const ball = createBall(cv, window.innerWidth < 768);
-        const fit = () => ball.resize(cv.clientWidth, cv.clientHeight);
+        // right edge of the widest text, so the ball can always keep clear of it
+        let textEdge = 0;
+        const fit = () => {
+          ball.resize(cv.clientWidth, cv.clientHeight);
+          textEdge = Math.max(...[title.current, ...beats.current].map((n) => (n ? n.offsetLeft + n.offsetWidth : 0)));
+        };
         fit();
         const ro = new ResizeObserver(fit);
         ro.observe(cv);
@@ -107,20 +108,16 @@ export default function Opening() {
             pose.x = 0.1;
             pose.y = 0.34;
             pose.size *= 0.82;
+          } else {
+            const w = cv.clientWidth;
+            const radius = pose.size * Math.min(w, cv.clientHeight);
+            pose.x = Math.max(pose.x, (textEdge + 32 + radius) / (w / 2) - 1);
           }
-          const reveal = ease(clamp01((p - 0.82) / 0.1));
-          if (reveal < 1) ball.render(pose);
+          ball.render(pose);
 
-          show(title.current, 1 - ease(clamp01((p - 0.06) / 0.06)), -30);
-          FINALS.forEach((_, i) => {
-            const c = 0.235 + i * 0.15;
-            const hold = i === 3 ? 0.07 : 0;
-            show(beats.current[i], band(p, c - 0.07, c - 0.03, c + 0.035 + hold, c + 0.07 + hold), 26);
-          });
-          if (photo.current) {
-            show(photo.current, reveal);
-            photo.current.style.setProperty("--zoom", (1.14 - 0.14 * ease(clamp01((p - 0.82) / 0.18))).toFixed(4));
-          }
+          show(title.current, 1 - ease(clamp01((p - 0.1) / 0.08)), -30);
+          show(beats.current[0], band(p, 0.26, 0.32, 0.5, 0.56), 26);
+          show(beats.current[1], band(p, 0.62, 0.69, 2, 3), 26);
         };
         raf = requestAnimationFrame(frame);
         setReady(true);
@@ -149,10 +146,10 @@ export default function Opening() {
         )}
         <div ref={title} className={styles.title}>
           <h1>Ee sala cup namde</h1>
-          <p>This year, the cup is ours. It took eighteen seasons and four finals to be true.</p>
+          <p>This year, the cup is ours. And the year after that, too.</p>
         </div>
         <ol className={styles.beats}>
-          {FINALS.map((f, i) => (
+          {WINS.map((f, i) => (
             <li
               key={f.year}
               ref={(n) => {
@@ -161,14 +158,10 @@ export default function Opening() {
             >
               <span className={styles.year}>{f.year}</span>
               <strong>{f.result}</strong>
-              <span>{f.where}</span>
+              <span>{f.detail}</span>
             </li>
           ))}
         </ol>
-        <div ref={photo} className={styles.photo}>
-          <Image src="/hero.jpg" alt="A night match seen from the stands, the ground full and lit" fill sizes="100vw" quality={90} />
-          <p>Champions of India, 2025 and 2026.</p>
-        </div>
       </div>
     </section>
   );

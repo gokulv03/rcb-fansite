@@ -38,6 +38,7 @@ export default function Home() {
           </article>
         ))}
       </div>
+      <p className={s.before}>Before that came three lost finals, in 2009, 2011 and 2016.</p>
     </section>
   );
 }
