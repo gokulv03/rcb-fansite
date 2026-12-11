@@ -65,13 +65,13 @@ export function openFilm({ canvas, film, small }: { canvas: HTMLCanvasElement | 
       scene = d;
       d.resize(...size);
       await d.warm();
-      const at = (p: number) => () => d.render({ p, time: 0, intro: p ? 1 : 0, spinX: 0, spinY: 0, mx: 0, my: 0 });
-      for (const p of [0.3, 0.53, 0.7, 0.9]) {
+      const at = (p: number) => () => d.render({ p, time: 0, intro: p ? 1 : 0, spinX: 0, spinY: 0, mx: 0, my: 0, land: [0, 0] });
+      for (const p of [0.16, 0.28, 0.37, 0.48, 0.65, 0.84, 0.95]) {
         if (gone) return;
         at(p)();
         await new Promise((r) => setTimeout(r));
       }
-      settle([at(0.3), at(0.53), at(0.8)]);
+      settle([at(0.16), at(0.28), at(0.42), at(0.65), at(0.83)]);
       at(0)();
     } else {
       const m = await (await import("../ball/moments")).createMoments(cv, small);

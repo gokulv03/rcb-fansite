@@ -23,3 +23,8 @@ export const sixesAt = (p: number) => SIXES * clamp01((within(p, ACTS.gayle) - 0
 export const degreesAt = (p: number) => 360 * smooth(within(p, ACTS.abd), 0.14, 0.82);
 export const wicketsAt = (p: number) => 139 * clamp01((within(p, ACTS.chahal) - 0.2) / 0.56);
 export const runsAt = (p: number) => RUNS * smooth(within(p, ACTS.kohli), 0.08, 0.48);
+
+/** The opening film: how much of it is the delivery, and the rest is the climb through the seasons. */
+export const BOWLED = 0.53;
+/** Moments in the climb, 0..1: over the top, the ground is in place, the ball is down. */
+export const CLIMB = { top: 0.7, home: 0.86, land: 0.94 };

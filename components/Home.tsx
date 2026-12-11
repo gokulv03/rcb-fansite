@@ -4,7 +4,10 @@ import s from "./sections.module.css";
 
 const TITLES = SEASONS.filter((x) => x.champion);
 
-/** The ground, and the two seasons that ended with the cup. */
+/**
+ * The two seasons that ended with the cup. The opening film finishes on the
+ * ground, right above this; the copy of it here is for when there is no film.
+ */
 export default function Home() {
   return (
     <section aria-label="RCB season timeline, 2008 to 2026" className={`${s.section} ${s.seasons}`}>

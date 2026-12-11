@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { makeBall, studio } from "./ball";
 import { lens } from "./lens";
+import { createClimb, type Standing } from "./climb";
+import { BOWLED } from "./counts";
 import { anek, canvasTexture, clamp01, clayTexture, lerp, smooth, wicketParts } from "./ground";
 
 /**
@@ -22,8 +24,7 @@ const SLOW = 0.46; // real seconds shown between the hit and the end
 const G = 98;
 
 /** Lines of heavy type, each stretched to the same measure. */
-function typePlane(lines: string[], width: number, metal = false) {
-  const W = 2048;
+function typePlane(lines: string[], width: number, metal = false, W = 2048) {
   const probe = document.createElement("canvas").getContext("2d")!;
   const font = (px: number) => `800 ${px}px ${anek()}`;
   const set = lines.map((text) => {
@@ -34,7 +35,7 @@ function typePlane(lines: string[], width: number, metal = false) {
     const k = px / 400;
     return { text, px, left: m.actualBoundingBoxLeft * k, up: m.actualBoundingBoxAscent * k };
   });
-  const gap = 70;
+  const gap = (70 * W) / 2048;
   const H = Math.ceil(set.reduce((s, l) => s + l.up, 0) + gap * (set.length - 1) + 8);
   const map = canvasTexture(W, H, (g) => {
     g.fillStyle = "#fff";
@@ -117,17 +118,19 @@ export interface Frame {
   /** pointer, -1..1 */
   mx: number;
   my: number;
+  /** where the pitch is on the page once the ground is in place, -1..1 */
+  land: [number, number];
 }
 
 export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: "high-performance" });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   // asking for shader logs forces a wait on the driver
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#050404");
+  renderer.setClearColor("#050404", 0);
   scene.fog = new THREE.Fog("#050404", 14, 70);
   const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 260);
   const env = studio(renderer);
@@ -140,7 +143,10 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   const ballMats: THREE.MeshStandardMaterial[] = [];
   ball.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh) ballMats.push(m.material as THREE.MeshStandardMaterial);
+    if (!m.isMesh) return;
+    const mat = m.material as THREE.MeshStandardMaterial;
+    mat.fog = false; // it is never lost in the dark
+    ballMats.push(mat);
   });
   scene.add(ball);
 
@@ -157,14 +163,16 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   const grass = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: "#0f1d0c", roughness: 1 }));
   grass.rotation.x = -Math.PI / 2;
   grass.position.y = -0.03;
-  scene.add(strip, grass);
+  const turf = new THREE.Group();
+  scene.add(turf);
+  turf.add(strip, grass);
   const paint = new THREE.MeshStandardMaterial({ color: "#d8d2c4", roughness: 0.95, transparent: true, opacity: 0.82 });
   for (const [w, h, x, z] of [[26.4, 0.5, 0, 0], [30.5, 0.5, 0, 12.2], [0.5, 24, -13.2, 6], [0.5, 24, 13.2, 6]]) {
     const l = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paint);
     l.rotation.x = -Math.PI / 2;
     l.position.set(x, 0.012, z);
     l.receiveShadow = true;
-    scene.add(l);
+    turf.add(l);
   }
 
   // ── wicket
@@ -266,10 +274,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   const y26 = typePlane(["2026"], 23, true);
   // Numbers have a body: the same cut-out stacked backwards, unlit, so the
   // edge catches the orbit like a block of gold.
-  const LAYERS = 14;
-  const numbersAt = [y25, y26].map((t) => {
-    t.mesh.position.set(-6.5, t.height / 2 + 0.5, -14);
-    t.mesh.rotation.y = 0.36;
+  const solid = (t: ReturnType<typeof typePlane>, LAYERS: number, depth: number) => {
     t.mat.alphaTest = 0.5;
     t.mat.alphaToCoverage = true; // or the edges come out in steps
     t.mat.transparent = false;
@@ -278,15 +283,35 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     const stack = new THREE.InstancedMesh(t.mesh.geometry, side, LAYERS);
     const lm = new THREE.Matrix4();
     for (let i = 0; i < LAYERS; i++) {
-      stack.setMatrixAt(i, lm.makeTranslation(0, 0, -(i + 1) * (2.2 / LAYERS)));
+      stack.setMatrixAt(i, lm.makeTranslation(0, 0, -(i + 1) * (depth / LAYERS)));
       const d = 1 - (i / LAYERS) * 0.75;
       stack.setColorAt(i, new THREE.Color(d, d, d));
     }
     t.mesh.add(stack);
     return { ...t, side };
+  };
+  const numbersAt = [y25, y26].map((t) => {
+    t.mesh.position.set(-6.5, t.height / 2 + 0.5, -14);
+    t.mesh.rotation.y = 0.36;
+    return solid(t, 14, 2.2);
   });
   scene.add(title.mesh, y25.mesh, y26.mesh);
   [title, y25, y26].forEach((t) => trash.push(t.mat.map!));
+
+  // ── and the years it took, hung in the sky above
+  const signs: THREE.Texture[] = [];
+  const hang = (year: number, width: number, layers: number, px: number): Standing => {
+    const t = solid(typePlane([String(year)], width, true, px), layers, width * 0.09);
+    signs.push(t.mat.map!);
+    return { mesh: t.mesh, face: t.mat, side: t.side, height: t.height };
+  };
+  const climb = createClimb(
+    scene,
+    Array.from({ length: 17 }, (_, i) => hang(2008 + i, 13, 12, small ? 512 : 1024)),
+    [2025, 2026].map((y) => hang(y, 21, small ? 16 : 30, small ? 1024 : 2048)) as [Standing, Standing],
+    small,
+  );
+  trash.push(...signs);
 
   // ── light
   const key = new THREE.DirectionalLight("#fff0dc", 1.4);
@@ -323,6 +348,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     film.setSize(w, h, dpr);
     camera.aspect = w / h;
     puff.u.uPx.value = sparks.u.uPx.value = crowdU.uPx.value = h * dpr;
+    climb.dots.forEach((u) => (u.uPx.value = h * dpr));
   };
 
   const bp = new THREE.Vector3();
@@ -332,6 +358,8 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const one = new THREE.Vector3(1, 1, 1);
+  const over = new THREE.Vector3();
+  const side = new THREE.Vector3();
 
   /** Where the ball is for a given travel 0..1. */
   const flight = (u: number, out: THREE.Vector3) => {
@@ -349,24 +377,29 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   };
 
   const render = (f: Frame) => {
-    const { p, time } = f;
+    const { time } = f;
+    const p = Math.min(1, f.p / BOWLED);
+    const c = clamp01((f.p - BOWLED) / (1 - BOWLED));
     const portrait = w / h < 0.85;
     const arrive = 1 - Math.pow(1 - clamp01(f.intro), 3);
     const go = clamp01((p - T_GO) / (T_HIT - T_GO));
     const u = Math.pow(go, 1.35);
     const tau = clamp01((p - T_HIT) / (1 - T_HIT)) * SLOW;
     const hit = p >= T_HIT ? 1 : 0;
-    const fade = 1 - smooth(p, 0.94, 1);
+    // the ground is left behind in the dark
+    const fade = 1 - smooth(c, 0.05, 0.16);
 
     // ball
     flight(u, bp);
-    if (hit) bp.add(tmp.set(-13 * tau, 5 * tau - 0.5 * G * 0.25 * tau * tau, -26 * tau));
+    // off the stump it goes straight up, and hangs there
+    if (hit) bp.lerp(climb.start, 1 - Math.pow(1 - tau / SLOW, 2.4));
     else bp.z -= (1 - arrive) * 11;
     ball.position.copy(bp);
+    ball.scale.setScalar(R);
     const leave = smooth(p, 0.06, T_GO + 0.03);
     const hand = 1 - leave;
     ball.rotation.set(
-      lerp(0.5, 0, leave) + f.spinX * hand - (1 - arrive) * 9 - u * 46 - tau * 22,
+      lerp(0.5, 0, leave) + f.spinX * hand - (1 - arrive) * 9 - u * 46 - tau * 22 - c * 44,
       lerp(-0.2, 0.12, leave) + f.spinY * hand + Math.sin(time / 5) * 0.06 * hand,
       lerp(0.36, Math.PI / 2 - 0.16, leave)
     );
@@ -401,6 +434,14 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     camera.setViewOffset(w, h, (-sx * w) / 2, (sy * h) / 2, w, h);
     camera.updateProjectionMatrix();
 
+    const { clear, down } = climb.play(c, time, ball, camera, f.land, f.mx, f.my);
+    film.clear.value = clear;
+    const low = c < 0.2;
+    turf.visible = crowd.visible = low;
+    stumps.forEach((m) => (m.visible = low));
+    bails.forEach((b) => (b.m.visible = low));
+    if (c > 0) bp.copy(ball.position);
+
     // title hangs behind the ball, sized to the frame, until the ball goes through it
     {
       const d = START.z + (portrait ? 5 : 3.6) - title.mesh.position.z;
@@ -431,8 +472,8 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
       m.rotation.set(av[0] * tau, av[1] * tau, av[2] * tau);
     });
 
-    chips.visible = hit === 1;
-    if (hit) {
+    chips.visible = hit === 1 && low;
+    if (chips.visible) {
       chipData.forEach((c, i) => {
         const dr = (1 - Math.exp(-tau * 4)) / 4;
         tmp.copy(c.v).multiplyScalar(dr).add(HIT);
@@ -443,9 +484,13 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
       });
       chips.instanceMatrix.needsUpdate = true;
     }
-    sparks.u.uT.value = tau;
-    sparks.u.uG.value = G * 0.5;
-    sparks.u.uA.value = hit * Math.exp(-tau * 4.5) * 1.6 * fade;
+    // once off the stump, and once more when it comes down on the pitch
+    const lands = down > 0;
+    sparks.pts.position.copy(lands ? bp : HIT);
+    sparks.u.uT.value = lands ? down * 9 : tau;
+    sparks.u.uG.value = G * (lands ? 0.25 : 0.5);
+    sparks.u.uSize.value = lands ? 0.5 : 0.11;
+    sparks.u.uA.value = lands ? Math.exp(-down * 55) * 1.5 : hit * Math.exp(-tau * 4.5) * 1.6 * fade;
 
     // dust where it pitched
     const since = Math.max(0, (BOUNCE_Z - bp.z) / 26);
@@ -464,7 +509,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
       t.mesh.scale.setScalar(portrait ? 0.62 : 1);
       t.mesh.position.x = portrait ? (i ? -6 : -10.2) : -7.5;
       t.mesh.position.y = (t.height / 2) * (portrait ? 0.62 : 1) + 0.5;
-      t.mesh.visible = hit === 1 && (i ? swap >= 0.5 : swap < 0.5);
+      t.mesh.visible = hit === 1 && fade > 0 && (i ? swap >= 0.5 : swap < 0.5);
     });
     numbers.intensity = lit * 150 * fade;
     crowdU.uTime.value = time;
@@ -472,20 +517,24 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
 
     // light
     const hero = 1 - chase;
+    const alone = smooth(c, 0.02, 0.14);
     ballMats.forEach((m) => {
-      m.envMapIntensity = arrive * lerp(0.5, 1, hero);
+      m.envMapIntensity = arrive * lerp(0.5, 1, Math.max(hero, alone));
       m.envMapRotation.set(0, 0.15 + Math.sin(time / 6) * 0.15 + f.mx * 0.25 + (1 - arrive) * 2, 0);
     });
-    key.intensity = arrive * lerp(lerp(1.5, 0.9, orbit), 1.4, hero) * fade;
-    const focus = tmp.set(0, 3, 0).lerp(bp, 1 - orbit);
+    // up there the light travels with the ball, over your shoulder
+    key.intensity = arrive * lerp(lerp(lerp(1.5, 0.9, orbit), 1.4, hero), 1.7, alone);
+    const focus = tmp.set(0, 3, 0).lerp(bp, Math.max(1 - orbit, alone));
     key.target.position.copy(focus);
-    key.position.copy(focus).add(new THREE.Vector3(1.4, lerp(13, 4, hero), lerp(5, 2.6, hero)));
-    const span = lerp(lerp(3.4, 0.42, hero), 11, orbit);
+    over.set(1.4, lerp(13, 4, hero), lerp(5, 2.6, hero));
+    if (alone) over.lerp(side.set(2.4, 4, 2.6).applyQuaternion(camera.quaternion), alone);
+    key.position.copy(focus).add(over);
+    const span = lerp(lerp(lerp(3.4, 0.42, hero), 11, orbit), 0.6, alone);
     const sc = key.shadow.camera;
     sc.left = sc.bottom = -span;
     sc.right = sc.top = span;
     sc.updateProjectionMatrix();
-    rim.intensity = chase * 2.4 * fade;
+    rim.intensity = chase * lerp(2.4, 0.5, alone);
     pool.intensity = chase * lerp(150, 90, hit) * fade;
     bloom.strength = lerp(0.08, 0.3, hit);
 
@@ -504,5 +553,14 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     renderer.dispose();
   };
 
-  return { resize, render, warm: film.warm, dispose };
+  const warm = async () => {
+    await film.warm();
+    // sent to the graphics card now, not as each year comes into view
+    for (const t of signs) {
+      renderer.initTexture(t);
+      await new Promise((r) => setTimeout(r));
+    }
+  };
+
+  return { resize, render, warm, dispose };
 }

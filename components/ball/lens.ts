@@ -17,12 +17,14 @@ export function lens(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
   const high = bloom.highPassUniforms as Record<string, THREE.IUniform>;
   const quad = new FullScreenQuad();
   const finish = new THREE.ShaderMaterial({
-    uniforms: { uScene: { value: target.texture }, uGlow: { value: bloom.renderTargetsHorizontal[0].texture } },
+    uniforms: { uScene: { value: target.texture }, uGlow: { value: bloom.renderTargetsHorizontal[0].texture }, uClear: { value: 0 } },
     vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: /* glsl */ `
-      uniform sampler2D uScene, uGlow; varying vec2 vUv;
+      uniform sampler2D uScene, uGlow; uniform float uClear; varying vec2 vUv;
       void main() {
-        gl_FragColor = vec4(texture2D(uScene, vUv).rgb + texture2D(uGlow, vUv).rgb, 1.0);
+        vec4 s = texture2D(uScene, vUv);
+        // where nothing was drawn, the page behind can show through
+        gl_FragColor = vec4(s.rgb + texture2D(uGlow, vUv).rgb, mix(1.0, min(s.a, 1.0), uClear));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -38,6 +40,8 @@ export function lens(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: 
 
   return {
     bloom,
+    /** 0: a solid picture. 1: only what is in the scene, over the page. */
+    clear: finish.uniforms.uClear,
     setSize(w: number, h: number, dpr: number) {
       const a = Math.max(1, Math.floor(w * dpr));
       const b = Math.max(1, Math.floor(h * dpr));

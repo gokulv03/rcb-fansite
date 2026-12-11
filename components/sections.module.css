@@ -57,6 +57,19 @@
   display: grid;
   place-items: center;
 }
+/* The film has just put the ground down here, and is still lighting this. The
+   section begins at the last screen of it, so a link to the seasons lands on it. */
+[data-live="true"] + .seasons {
+  margin-top: -100vh;
+  padding-top: calc(100vh + clamp(1rem, 4vh, 3rem));
+  pointer-events: none;
+}
+[data-live="true"] + .seasons > * {
+  pointer-events: auto;
+}
+[data-live="true"] + .seasons :is(.model, .light) {
+  display: none;
+}
 .model .word {
   top: 2%;
   font-size: 25vw;
