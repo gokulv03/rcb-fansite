@@ -31,6 +31,7 @@ export default function Voices() {
 
   return (
     <section aria-label="The 12th Man Speaks" className={`${s.section} ${s.voices}`}>
+      <div aria-hidden="true" className={s.light} />
       <h2 className="sr-only">From the stands</h2>
       <p key={`${i}-${voices[i]}`} className={s.voice}>
         {voices[i]}

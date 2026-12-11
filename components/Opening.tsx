@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { launch } from "./stage/launch";
 import { band, ease, runFilm, show } from "@/lib/film";
 import styles from "./Opening.module.css";
 
@@ -18,11 +19,10 @@ const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
  */
 export default function Opening() {
   const wrap = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLDivElement>(null);
   const beats = useRef<(HTMLLIElement | null)[]>([]);
   const [still, setStill] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -31,20 +31,13 @@ export default function Opening() {
     }
     let dead = false;
     let stop = () => {};
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-anek");
+    let begin = () => {};
 
-    Promise.all([
-      import("./ball/delivery"),
-      // type drawn to a canvas will not wait for a web font on its own
-      document.fonts.load(`600 40px ${family}`, "ಈಸಲ"),
-      document.fonts.load(`500 40px ${family}`, "BENGALURU2025"),
-      document.fonts.load(`800 40px ${family}`, "EE SALA CUP NAMDE 2025"),
-    ])
-      .then(([{ createDelivery }]) => {
+    launch(holder.current!, styles.canvas, { kind: "delivery", small: window.innerWidth < 768 }, (n) => ("ready" in n ? begin() : !dead && setStill(true)))
+      .then((film) => {
         const el = wrap.current;
-        const cv = canvas.current;
-        if (dead || !el || !cv) return;
-        const scene = createDelivery(cv, window.innerWidth < 768);
+        const cv = film.canvas;
+        if (dead || !el) return film.close();
         // grab the ball and spin it
         const spin = { x: 0, y: 0, vx: 0, vy: 0, held: false, px: 0, py: 0 };
         const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -73,37 +66,36 @@ export default function Opening() {
         cv.addEventListener("pointerup", up);
         cv.addEventListener("pointercancel", up);
 
-        scene.resize(cv.clientWidth, cv.clientHeight);
-        // run through the moments once unseen, so nothing compiles mid-scroll
-        for (const at of [0.3, 0.53, 0.7, 0.9, 0])
-          scene.render({ p: at, time: 0, intro: at ? 1 : 0, spinX: 0, spinY: 0, mx: 0, my: 0 });
+        let halt = () => {};
+        begin = () => {
+          if (dead) return;
+          const t0 = performance.now();
+          halt = runFilm(el, (p, now) => {
+            if (!spin.held) {
+              spin.x += spin.vx;
+              spin.y += spin.vy;
+              spin.vx *= 0.965;
+              spin.vy *= 0.965;
+              // the stamp always drifts back round to face you
+              spin.x += (Math.round(spin.x / (Math.PI * 2)) * Math.PI * 2 - spin.x) * 0.012;
+              spin.y += (Math.round(spin.y / (Math.PI * 2)) * Math.PI * 2 - spin.y) * 0.012;
+            }
+            mouse.x += (mouse.tx - mouse.x) * 0.05;
+            mouse.y += (mouse.ty - mouse.y) * 0.05;
+            const started = (now - t0) / 1900;
+            film.send({ shot: { p, time: (now - t0) / 1000, intro: started, spinX: spin.x, spinY: spin.y, mx: mouse.x, my: mouse.y } });
 
-        const t0 = performance.now();
-        const halt = runFilm(el, cv, scene, (p, now) => {
-          if (!spin.held) {
-            spin.x += spin.vx;
-            spin.y += spin.vy;
-            spin.vx *= 0.965;
-            spin.vy *= 0.965;
-            // the stamp always drifts back round to face you
-            spin.x += (Math.round(spin.x / (Math.PI * 2)) * Math.PI * 2 - spin.x) * 0.012;
-            spin.y += (Math.round(spin.y / (Math.PI * 2)) * Math.PI * 2 - spin.y) * 0.012;
-          }
-          mouse.x += (mouse.tx - mouse.x) * 0.05;
-          mouse.y += (mouse.ty - mouse.y) * 0.05;
-          const started = (now - t0) / 1900;
-          scene.render({ p, time: (now - t0) / 1000, intro: started, spinX: spin.x, spinY: spin.y, mx: mouse.x, my: mouse.y });
-
-          cv.dataset.grab = p < 0.1 ? "true" : "false";
-          show(intro.current, ease(clamp01(started * 2 - 1.2)) * (1 - ease(clamp01((p - 0.04) / 0.07))), 20);
-          show(beats.current[0], band(p, 0.61, 0.65, 0.75, 0.78), 24);
-          show(beats.current[1], band(p, 0.79, 0.83, 0.95, 0.99), 24);
-        });
-        setReady(true);
+            cv.dataset.grab = p < 0.1 ? "true" : "false";
+            show(intro.current, ease(clamp01(started * 2 - 1.2)) * (1 - ease(clamp01((p - 0.04) / 0.07))), 20);
+            show(beats.current[0], band(p, 0.61, 0.65, 0.75, 0.78), 24);
+            show(beats.current[1], band(p, 0.79, 0.83, 0.95, 0.99), 24);
+          });
+          cv.dataset.ready = "true";
+        };
         stop = () => {
           halt();
           window.removeEventListener("pointermove", move);
-          scene.dispose();
+          film.close();
         };
       })
       .catch(() => !dead && setStill(true));
@@ -120,7 +112,7 @@ export default function Opening() {
         {still ? (
           <Image src="/ball.jpg" alt="" fill priority sizes="100vw" className={styles.ballStill} />
         ) : (
-          <canvas ref={canvas} data-ready={ready} aria-hidden="true" className={styles.canvas} />
+          <div ref={holder} />
         )}
         <h1 className={still ? styles.stillTitle : "sr-only"}>Ee sala cup namde</h1>
         {!still && (

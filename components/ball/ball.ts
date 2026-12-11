@@ -8,8 +8,22 @@ import * as THREE from "three";
  * The seam runs round the equator (y = 0).
  */
 
-/** Tileable leather grain as a normal map (height kept in alpha). */
+let hide: Uint8Array | null = null;
+
+/** Tileable leather grain as a normal map (height kept in alpha). Worked out once, however many balls there are. */
 function leatherNormals(size = 512) {
+  const data = (hide ??= tan(size));
+  const t = new THREE.DataTexture(data, size, size);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
+function tan(size: number) {
   let s = 7;
   const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
   const cells = 46;
@@ -43,18 +57,11 @@ function leatherNormals(size = 512) {
       const l = Math.hypot(dx, dy, 1);
       data.set([(dx / l) * 127 + 128, (dy / l) * 127 + 128, (1 / l) * 127 + 128, at(x, y) * 255], (y * size + x) * 4);
     }
-  const t = new THREE.DataTexture(data, size, size);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  t.needsUpdate = true;
-  return t;
+  return data;
 }
 
-/** The maker's stamp, pressed into the leather in foil. White on black. */
-function stampTexture() {
+/** The maker's stamp, pressed into the leather in foil. White on black. Or a count, when given one. */
+function stampTexture(count?: [string, string]) {
   const c = document.createElement("canvas");
   c.width = c.height = 1024;
   const g = c.getContext("2d")!;
@@ -64,6 +71,19 @@ function stampTexture() {
   g.fillStyle = g.strokeStyle = "#fff";
   g.textAlign = "center";
   g.textBaseline = "middle";
+  if (count) {
+    g.textBaseline = "alphabetic";
+    g.font = `700 400px ${anek}`;
+    g.letterSpacing = "-8px";
+    g.fillText(count[0], 508, 590, 600);
+    g.fillRect(372, 634, 280, 6);
+    g.letterSpacing = "0px";
+    g.font = `500 86px ${anek}`;
+    g.fillText(count[1], 512, 728, 600);
+    const t = new THREE.CanvasTexture(c);
+    t.anisotropy = 8;
+    return t;
+  }
   g.font = `600 128px ${anek}`;
   g.fillText("ಈ ಸಲ ಕಪ್", 512, 372);
   g.fillText("ನಮ್ದೇ", 512, 520);
@@ -169,10 +189,11 @@ const LEATHER_NORMAL = /* glsl */ `#include <normal_fragment_maps>
   }`;
 
 /** Ball of radius 1. `env` is the studio it reflects. */
-export function makeBall(env: THREE.Texture, small: boolean) {
+export function makeBall(env: THREE.Texture, small: boolean, stamped: boolean | [string, string] = true) {
   const ball = new THREE.Group();
   const grain = leatherNormals();
-  const stamp = stampTexture();
+  const stamp = stamped ? stampTexture(stamped === true ? undefined : stamped) : new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  stamp.needsUpdate = true;
   const leather = new THREE.MeshPhysicalMaterial({ color: "#7c0a16", roughness: 0.46, clearcoat: 0.75, clearcoatRoughness: 0.17 });
   leather.onBeforeCompile = (sh) => {
     sh.uniforms.uGrain = { value: grain };

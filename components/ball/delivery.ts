@@ -1,9 +1,6 @@
 import * as THREE from "three";
-import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { makeBall, studio } from "./ball";
+import { lens } from "./lens";
 import { anek, canvasTexture, clamp01, clayTexture, lerp, smooth, wicketParts } from "./ground";
 
 /**
@@ -274,9 +271,10 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     t.mesh.position.set(-6.5, t.height / 2 + 0.5, -14);
     t.mesh.rotation.y = 0.36;
     t.mat.alphaTest = 0.5;
+    t.mat.alphaToCoverage = true; // or the edges come out in steps
     t.mat.transparent = false;
     t.mat.depthWrite = true;
-    const side = new THREE.MeshBasicMaterial({ map: t.mat.map, alphaTest: 0.5, fog: false });
+    const side = new THREE.MeshBasicMaterial({ map: t.mat.map, alphaTest: 0.5, alphaToCoverage: true, fog: false });
     const stack = new THREE.InstancedMesh(t.mesh.geometry, side, LAYERS);
     const lm = new THREE.Matrix4();
     for (let i = 0; i < LAYERS; i++) {
@@ -310,27 +308,19 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   scene.add(key, key.target, rim, led, numbers, new THREE.HemisphereLight("#56617c", "#1a120a", 0.25));
 
   // ── post
-  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 2 });
-  const composer = new EffectComposer(renderer, target);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.55, 0.9);
-  composer.addPass(bloom);
-  // glow is soft by nature: work it out at half size and nobody can tell
-  const bloomSize = bloom.setSize.bind(bloom);
-  bloom.setSize = (bw, bh) => bloomSize(bw / 2, bh / 2);
-  composer.addPass(new OutputPass());
+  const film = lens(renderer, scene, camera, 0.2, 0.55, 0.9);
+  const { bloom } = film;
 
   let w = 1;
   let h = 1;
   /** quality 0..1 scales resolution, for machines that need the help */
-  const resize = (cw: number, ch: number, quality = 1) => {
+  const resize = (cw: number, ch: number, screen: number, quality = 1) => {
     w = Math.max(1, cw);
     h = Math.max(1, ch);
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1.7e6 / (w * h))) * quality;
+    const dpr = Math.min(screen, 1.5, Math.sqrt(1.7e6 / (w * h))) * quality;
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
-    composer.setSize(w, h);
+    film.setSize(w, h, dpr);
     camera.aspect = w / h;
     puff.u.uPx.value = sparks.u.uPx.value = crowdU.uPx.value = h * dpr;
   };
@@ -499,7 +489,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     pool.intensity = chase * lerp(150, 90, hit) * fade;
     bloom.strength = lerp(0.08, 0.3, hit);
 
-    composer.render();
+    film.render();
   };
 
   const dispose = () => {
@@ -510,10 +500,9 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     });
     trash.forEach((t) => t.dispose());
     disposeBall();
-    composer.dispose();
-    target.dispose();
+    film.dispose();
     renderer.dispose();
   };
 
-  return { resize, render, dispose };
+  return { resize, render, warm: film.warm, dispose };
 }

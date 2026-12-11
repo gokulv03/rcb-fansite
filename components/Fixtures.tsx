@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import s from "./sections.module.css";
 
@@ -29,7 +30,35 @@ const LAST_WIN: Result = {
 const when = (ts: number) =>
   new Date(ts).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-/** Real fixtures from the feed, or an honest line saying there are none yet. */
+/** Days, hours and minutes to go, once the page is running in a browser. */
+function Countdown({ to }: { to: number }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, to - now) / 60_000;
+  const parts: [number, string][] = [
+    [Math.floor(left / 1440), "days"],
+    [Math.floor(left / 60) % 24, "hours"],
+    [Math.floor(left) % 60, "minutes"],
+  ];
+  if (!now) return null;
+  if (!left) return <p className={s.live}>On now</p>;
+  return (
+    <dl className={s.count}>
+      {parts.map(([n, unit]) => (
+        <div key={unit}>
+          <dd>{String(n).padStart(2, "0")}</dd>
+          <dt>{unit}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The next match and a countdown to it, or how the last one ended. */
 export default function Fixtures() {
   const [upcoming, setUpcoming] = useState<Fixture[]>([]);
   const [results, setResults] = useState<Result[]>([]);
@@ -49,35 +78,69 @@ export default function Fixtures() {
     };
   }, []);
 
-  const quiet = upcoming.length + results.length === 0;
+  const [next, ...later] = upcoming;
+  const last = results[0] ?? LAST_WIN;
+  const rest = next ? results : results.slice(1);
 
   return (
-    <section aria-label="Match Centre" className={s.section}>
-      <h2>Fixtures</h2>
-      {upcoming.length === 0 && (
-        <p className={s.lead}>
-          Nothing scheduled yet. New matches will appear here once they are announced.
-          {quiet && " Until then, here is how the last one ended."}
-        </p>
+    <section aria-label="Match Centre" className={`${s.section} ${s.fixtures}`}>
+      <div aria-hidden="true" className={s.light} />
+      <p aria-hidden="true" className={s.word}>
+        {next ? next.oppShort.toLowerCase() : "final"}
+      </p>
+      <div className={s.ground}>
+        <Image src="/widget/ground.webp" alt="" width={1400} height={1087} sizes="(max-width: 767px) 110vw, 56vw" />
+      </div>
+      <div className={s.match}>
+        <h2>{next ? "Next match" : "Fixtures"}</h2>
+        {next ? (
+          <>
+            <p className={s.versus}>RCB v {next.oppShort}</p>
+            <p className={s.lead}>
+              {when(next.kickoff)}, {next.venue}
+            </p>
+            <Countdown to={next.kickoff} />
+          </>
+        ) : (
+          <>
+            <p className={s.lead}>Nothing scheduled yet. New matches appear here with a countdown. Until then, here is how the last one ended.</p>
+            <dl className={s.score}>
+              <div>
+                <dt>RCB</dt>
+                <dd>{last.rcbScore}</dd>
+              </div>
+              <div>
+                <dt>{last.oppShort}</dt>
+                <dd>{last.oppScore}</dd>
+              </div>
+            </dl>
+            <p className={s.lead}>
+              {last === LAST_WIN && "2026 final. "}
+              {last.margin}
+            </p>
+          </>
+        )}
+      </div>
+      {later.length + rest.length > 0 && (
+        <ul className={s.matches}>
+          {later.map((f) => (
+            <li key={f.id}>
+              <strong>RCB v {f.oppShort}</strong>
+              <span>{f.venue}</span>
+              <time>{when(f.kickoff)}</time>
+            </li>
+          ))}
+          {rest.map((r) => (
+            <li key={r.id}>
+              <strong>RCB v {r.oppShort}</strong>
+              <span>
+                {r.rcbScore} and {r.oppScore}
+              </span>
+              <span>{r.margin}</span>
+            </li>
+          ))}
+        </ul>
       )}
-      <ul className={s.matches}>
-        {upcoming.map((f) => (
-          <li key={f.id}>
-            <strong>RCB v {f.oppShort}</strong>
-            <span>{f.venue}</span>
-            <time>{when(f.kickoff)}</time>
-          </li>
-        ))}
-        {(quiet ? [LAST_WIN] : results).map((r) => (
-          <li key={r.id}>
-            <strong>RCB v {r.oppShort}{quiet && ", 2026 final"}</strong>
-            <span>
-              {r.rcbScore} and {r.oppScore}
-            </span>
-            <span>{r.margin}</span>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

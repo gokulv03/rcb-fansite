@@ -33,7 +33,7 @@
 .film .moments li {
   position: absolute;
   z-index: 1;
-  inset: auto var(--gutter) clamp(2.2rem, 7vh, 4.5rem);
+  inset: auto var(--gutter) calc(clamp(2.2rem, 7vh, 4.5rem) + var(--dock) * 0.8);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;

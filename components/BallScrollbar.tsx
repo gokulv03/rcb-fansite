@@ -14,6 +14,7 @@ const SECTIONS: { label: string; target: string }[] = [
   { label: "Legends", target: "Hall of Legends" },
   { label: "Squad", target: "Current Squad" },
   { label: "Fixtures", target: "Match Centre" },
+  { label: "Widgets", target: "Desktop widget" },
   { label: "Wallpapers", target: "Wallpapers Vault" },
   { label: "From the stands", target: "The 12th Man Speaks" },
 ];
@@ -64,11 +65,14 @@ export default function BallScrollbar() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const maxScroll = () =>
-      document.documentElement.scrollHeight - window.innerHeight;
+    // measured when something changes size, never inside the frame loop: reading it
+    // there makes the browser lay the whole page out again on every frame
+    let max = 0;
+    let lane = 0;
 
     const computeMarkers = () => {
-      const max = maxScroll();
+      max = document.documentElement.scrollHeight - window.innerHeight;
+      lane = rootRef.current?.clientHeight ?? 0;
       if (max <= 0) {
         markersRef.current = [];
         setMarkers([]);
@@ -119,14 +123,13 @@ export default function BallScrollbar() {
       const pos = posRef.current;
       if (!root || !pos) return;
 
-      const max = maxScroll();
       const y = window.scrollY;
       const rawV = y - lastY;
       lastY = y;
       velocity = velocity * 0.82 + rawV * 0.18;
 
       const progress = max > 0 ? clamp01(y / max) : 0;
-      const travel = root.clientHeight - 2 * INSET - BALL;
+      const travel = lane - 2 * INSET - BALL;
       pos.style.transform = `translate3d(0, ${INSET + progress * travel}px, 0)`;
 
       const pct = Math.round(progress * 100);

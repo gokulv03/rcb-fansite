@@ -7,9 +7,6 @@
   line-height: 1;
   letter-spacing: -0.045em;
 }
-.section > .center {
-  text-align: center;
-}
 .lead {
   margin-top: 1.3rem;
   max-width: 36ch;
@@ -18,57 +15,189 @@
   color: var(--soft);
 }
 
-/* ── The ground ── */
+/* ── Light ──
+   Every section is lit by its own colour. It rises out of the page and sinks
+   back into it, so there is never an edge between one and the next. */
+.light {
+  position: absolute;
+  inset: -18vh 0 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 22%, #000 74%, transparent);
+}
+.word {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  color: rgba(255, 226, 206, 0.12);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── Seasons ── */
+.seasons,
+.fixtures,
+.voices,
+.team {
+  position: relative;
+  isolation: isolate;
+}
+.seasons > .light {
+  background:
+    radial-gradient(58% 40% at 50% 30%, #8a1020, transparent),
+    radial-gradient(46% 42% at 104% 62%, #8f4f14, transparent),
+    radial-gradient(40% 36% at -6% 74%, #560a18, transparent);
+}
 .model {
+  position: relative;
   display: grid;
   place-items: center;
 }
+.model .word {
+  top: 2%;
+  font-size: 25vw;
+}
 .model img {
-  width: min(100%, 56rem);
+  position: relative;
+  width: min(100%, 62rem);
   height: auto;
-  /* the render sits on near-black; feather it into the page */
-  mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  filter: drop-shadow(0 3rem 3rem rgba(0, 0, 0, 0.55));
+}
+.seasons > h2 {
+  margin-top: clamp(1rem, 4vh, 3rem);
+  text-align: center;
 }
 .titles {
-  max-width: 68rem;
+  max-width: 82rem;
   margin: clamp(3rem, 8vh, 5.5rem) auto 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 3rem clamp(2rem, 7vw, 7rem);
+  gap: 4rem clamp(2rem, 8vw, 9rem);
 }
 .titles h3 {
-  font-size: clamp(2rem, 3.4vw, 3.4rem);
-  font-weight: 300;
-  letter-spacing: -0.04em;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
   color: var(--foil);
 }
 .titles dl {
-  margin-top: 1rem;
+  margin-top: 1.4rem;
+  display: flex;
+  gap: clamp(2rem, 4.5vw, 5rem);
 }
 .titles dl > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  padding: 1.1rem 0;
-  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
 }
-.titles dt {
-  grid-column: 1 / -1;
-  color: var(--soft);
-}
-.titles dd {
-  font-size: 1.35rem;
+.titles dd,
+.score dd,
+.count dd {
+  font-weight: 200;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
 }
-
+.titles dd {
+  font-size: clamp(4.6rem, 9.6vw, 10.5rem);
+}
+.titles dt {
+  margin-top: 1.1rem;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.titles dt span {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--text);
+}
 .before {
-  max-width: 68rem;
+  max-width: 82rem;
   margin: clamp(2.5rem, 7vh, 4rem) auto 0;
   font-size: 1.1rem;
   color: var(--soft);
 }
 
 /* ── Fixtures ── */
+.fixtures {
+  overflow-x: clip;
+}
+.fixtures > .light {
+  background:
+    radial-gradient(52% 56% at 78% 42%, #93111f, transparent),
+    radial-gradient(40% 44% at 100% 84%, #7d4512, transparent),
+    radial-gradient(44% 50% at 0% 30%, #17284a, transparent);
+}
+.fixtures > .word {
+  top: 14vh;
+  left: 72%;
+  font-size: 30vw;
+}
+.fixtures > .word {
+  z-index: -1;
+}
+.ground {
+  position: absolute;
+  top: 52%;
+  right: 1vw;
+  width: 49vw;
+  translate: 0 -50%;
+}
+.ground img {
+  width: 100%;
+  height: auto;
+}
+.match {
+  position: relative;
+  max-width: 40rem;
+}
+.match h2 {
+  font-size: clamp(2.8rem, 6vw, 6.2rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.versus {
+  margin-top: 2rem;
+  font-size: clamp(2rem, 3.4vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.score,
+.count {
+  margin-top: clamp(2.4rem, 6vh, 4rem);
+  display: flex;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.score dd {
+  font-size: clamp(4.2rem, 8.4vw, 9rem);
+}
+.score > div:last-child dd {
+  color: rgba(236, 231, 223, 0.45);
+}
+.score dt {
+  margin-bottom: 0.9rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.count dd {
+  font-size: clamp(4.2rem, 8.4vw, 9rem);
+}
+.count dt {
+  margin-top: 1rem;
+  color: var(--soft);
+}
+.live {
+  margin-top: 3rem;
+  font-size: clamp(4.2rem, 8.4vw, 9rem);
+  font-weight: 200;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  color: #ff5140;
+}
 .matches {
   margin-top: clamp(2rem, 6vh, 4rem);
 }
@@ -95,34 +224,43 @@
   text-align: right;
 }
 
-/* ── Legends ── */
+/* ── Legends, the career figures under the film ── */
 .legends {
   padding: clamp(3rem, 8vh, 6rem) var(--gutter) 0;
 }
 .legends > li {
   display: grid;
-  grid-template-columns: 6rem minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 1.3fr);
+  grid-template-columns: clamp(6rem, 15vw, 15rem) minmax(0, 1.2fr) minmax(0, 1.4fr);
   align-items: center;
-  gap: 1.5rem;
-  padding: clamp(1.4rem, 3.6vh, 2.4rem) 0;
+  gap: 0.4rem 1.5rem;
+  padding: clamp(1.4rem, 3.6vh, 2.2rem) 0;
   border-top: 1px solid var(--line);
 }
 .jersey {
-  font-size: 1.35rem;
+  grid-row: span 2;
+  font-size: clamp(3.6rem, 7.4vw, 8rem);
+  font-weight: 200;
+  line-height: 0.85;
+  letter-spacing: -0.06em;
   font-variant-numeric: tabular-nums;
   color: var(--foil);
 }
 .legends h3 {
-  font-size: clamp(1.9rem, 3.8vw, 4rem);
-  font-weight: 400;
+  align-self: end;
+  font-size: clamp(1.8rem, 3vw, 3.2rem);
+  font-weight: 500;
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
 }
 .legends p {
-  line-height: 1.5;
-  color: var(--soft);
+  grid-column: 2;
+  align-self: start;
+  line-height: 1.45;
+  color: #ff8a76;
 }
 .legends ul {
+  grid-column: 3;
+  grid-row: 1 / span 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
@@ -130,9 +268,10 @@
 }
 .legends b {
   display: block;
-  font-size: 1.45rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.7rem, 2.7vw, 2.9rem);
+  font-weight: 200;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
@@ -140,13 +279,28 @@
 /* ── Squad ── */
 .team {
   display: grid;
-  grid-template-columns: 44fr 56fr;
+  grid-template-columns: 46fr 54fr;
   margin-top: clamp(7rem, 20vh, 13rem);
+  overflow-x: clip;
+}
+.team > .light {
+  background:
+    radial-gradient(56% 62% at 40% 42%, #a3501a, transparent),
+    radial-gradient(52% 60% at 88% 62%, #8a1120, transparent),
+    radial-gradient(40% 40% at 0% 90%, #3a0c10, transparent);
+}
+.team > .word {
+  top: 6vh;
+  left: 64%;
+  font-size: 24vw;
+  z-index: -1;
 }
 .teamPhoto {
   position: relative;
-  min-height: 100vh;
-  overflow: clip;
+  min-height: 112vh;
+  /* the evening runs out into the section instead of stopping at an edge */
+  mask-image: linear-gradient(90deg, #000 62%, transparent), linear-gradient(transparent, #000 14%, #000 72%, transparent);
+  mask-composite: intersect;
 }
 .teamPhoto img {
   object-fit: cover;
@@ -154,7 +308,7 @@
 }
 .teamText {
   align-self: center;
-  padding: 5rem var(--gutter) 5rem clamp(2rem, 7vw, 8rem);
+  padding: 7rem var(--gutter) 5rem clamp(1rem, 3vw, 4rem);
 }
 .teamText h2 {
   font-size: clamp(2.8rem, 6vw, 6.2rem);
@@ -164,29 +318,122 @@
 }
 .squad {
   margin-top: clamp(2.5rem, 7vh, 4.5rem);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2.6rem 2rem;
-}
-.squad h3 {
-  padding-bottom: 0.7rem;
-  color: var(--soft);
-  font-weight: 400;
+  columns: 2;
+  column-gap: clamp(2rem, 4vw, 4.5rem);
 }
 .squad li {
-  padding: 0.28rem 0;
-  font-size: clamp(1.35rem, 1.75vw, 1.85rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  break-inside: avoid;
+  padding: 1rem 0 0.95rem;
+  border-bottom: 1px solid var(--line);
 }
-.squad small {
-  margin-left: 0.6em;
-  font-size: 1rem;
-  letter-spacing: 0;
-  color: var(--foil);
+.squad strong {
+  display: block;
+  font-size: clamp(1.35rem, 1.75vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.squad span {
+  display: block;
+  margin-top: 0.15rem;
+  color: #ff8a76;
+}
+.squad [data-role="Bowler"] {
+  color: #e9b667;
+}
+.squad [data-role="All-rounder"] {
+  color: #f0a08c;
+}
+.squad [data-role="Wicketkeeper"] {
+  color: #b9c4dd;
 }
 
 /* ── Wallpapers ── */
+.vault {
+  position: relative;
+  isolation: isolate;
+}
+.vault > .light {
+  background:
+    radial-gradient(60% 34% at 20% 34%, #5c0c18, transparent),
+    radial-gradient(50% 40% at 96% 52%, #5e3410, transparent);
+}
+/* each one fills the screen and holds there while the next slides up over it */
+.painted {
+  margin: clamp(2.5rem, 7vh, 5rem) calc(var(--gutter) * -1) clamp(5rem, 14vh, 9rem);
+}
+.painted li {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #060404;
+  /* four full screens drawn at once is a visible hitch; let each wait until it is near */
+  content-visibility: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: 0 var(--gutter) clamp(2.2rem, 7vh, 4.5rem);
+}
+.painted li::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(6, 3, 4, 0.78));
+}
+.painted span {
+  position: absolute;
+  inset: 0;
+}
+.painted img {
+  object-fit: cover;
+}
+.painted .tall {
+  display: none;
+}
+.painted div,
+.painted li > p {
+  position: relative;
+  z-index: 1;
+}
+.painted h3 {
+  font-size: clamp(2.8rem, 6vw, 6.2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.painted div p {
+  margin-top: 0.8rem;
+  max-width: 34ch;
+  font-size: clamp(1.1rem, 1.4vw, 1.35rem);
+  line-height: 1.45;
+  color: rgba(236, 231, 223, 0.86);
+}
+.painted li > p {
+  flex: none;
+  display: flex;
+  gap: 0.7rem;
+}
+.painted a {
+  padding: 0.95rem 1.7rem 0.85rem;
+  border-radius: 99px;
+  font-size: 1.05rem;
+  font-weight: 500;
+  background: rgba(16, 11, 11, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 220, 0.2);
+  backdrop-filter: blur(18px) saturate(1.4);
+  transition: background 0.3s, color 0.3s;
+}
+.painted a:last-child {
+  background: var(--text);
+  color: #14100e;
+}
+.painted a:hover {
+  background: var(--foil);
+  color: #14100e;
+}
 .gallery {
   margin-top: clamp(2.5rem, 7vh, 5rem);
   display: grid;
@@ -252,6 +499,13 @@
 }
 
 /* ── Voices ── */
+.voices > .light {
+  bottom: 0;
+  background:
+    radial-gradient(70% 60% at 50% 100%, #96121f, transparent),
+    radial-gradient(40% 50% at 90% 80%, #7a4314, transparent);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
 .voices {
   min-height: 100vh;
   display: flex;
@@ -300,7 +554,7 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem 3rem;
-  padding: 2.5rem var(--gutter);
+  padding: 2.5rem var(--gutter) calc(2.5rem + var(--dock));
   border-top: 1px solid var(--line);
   color: var(--soft);
 }
@@ -321,12 +575,20 @@
     .lead,
     .titles article,
     .legends > li,
-    .squad > div,
+    .squad li,
     .matches li,
     .gallery li {
       animation: rise linear both;
       animation-timeline: view();
       animation-range: entry 5% entry 75%;
+    }
+    .ground img {
+      animation: swing linear both;
+      animation-timeline: view();
+    }
+    .word {
+      animation: pass linear both;
+      animation-timeline: view();
     }
     .model img {
       animation: settle linear both;
@@ -361,6 +623,23 @@
     transform: translateY(2.6rem);
   }
 }
+@keyframes swing {
+  from {
+    transform: translateY(6vh) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-6vh) rotate(4deg);
+  }
+}
+/* the big words slide past behind everything else */
+@keyframes pass {
+  from {
+    transform: translateX(7vw);
+  }
+  to {
+    transform: translateX(-7vw);
+  }
+}
 @keyframes settle {
   from {
     opacity: 0;
@@ -386,17 +665,6 @@
   .teamText {
     padding: 4rem var(--gutter) 2rem;
   }
-  .legends > li {
-    grid-template-columns: 3.2rem 1fr;
-    gap: 0.4rem 1rem;
-  }
-  .legends > li > p,
-  .legends > li > ul {
-    grid-column: 2;
-  }
-  .legends > li > ul {
-    margin-top: 0.8rem;
-  }
 }
 @media (max-width: 767px) {
   .titles {
@@ -411,5 +679,93 @@
   }
   .matches li > :last-child {
     text-align: left;
+  }
+}
+@media (max-width: 767px) {
+  .painted .wide {
+    display: none;
+  }
+  .painted .tall {
+    display: block;
+  }
+  .painted li {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding-bottom: calc(2rem + var(--dock));
+  }
+  .painted a:last-child {
+    background: rgba(16, 11, 11, 0.42);
+    color: inherit;
+  }
+  .painted a:first-child {
+    background: var(--text);
+    color: #14100e;
+  }
+  .legends > li {
+    grid-template-columns: 6.4rem 1fr;
+    gap: 0.2rem 0.6rem;
+  }
+  .jersey {
+    font-size: 3.9rem;
+  }
+  .legends ul {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    margin-top: 1.1rem;
+  }
+  .team {
+    grid-template-columns: 1fr;
+  }
+  .team > .word {
+    left: 50%;
+    top: 84vh;
+  }
+  .teamPhoto {
+    mask-image: linear-gradient(transparent, #000 12%, #000 66%, transparent);
+  }
+  .teamText {
+    margin-top: -12vh;
+  }
+  .titles dl {
+    justify-content: flex-start;
+    gap: 3rem;
+  }
+  .titles dd {
+    font-size: 25vw;
+  }
+  .model .word {
+    font-size: 34vw;
+    top: 0;
+  }
+  .model img {
+    width: 118%;
+    max-width: none;
+  }
+  .fixtures > .light {
+    background:
+      radial-gradient(110% 40% at 60% 24%, #93111f, transparent),
+      radial-gradient(90% 30% at 100% 70%, #7d4512, transparent);
+  }
+  .fixtures > .word {
+    left: 50%;
+    top: 11vh;
+    font-size: 56vw;
+  }
+  .ground {
+    position: relative;
+    top: 0;
+    right: 0;
+    width: 112%;
+    margin: -2rem -6% 1.5rem;
+    translate: none;
+  }
+  .score,
+  .count {
+    gap: 1.6rem;
+  }
+  .score dd,
+  .count dd {
+    font-size: 18vw;
   }
 }

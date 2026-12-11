@@ -1,37 +1,27 @@
 import Image from "next/image";
-import { SQUAD, type Role } from "@/lib/squad";
+import { SQUAD } from "@/lib/squad";
 import s from "./sections.module.css";
-
-const GROUPS: [string, Role][] = [
-  ["Batters", "Batter"],
-  ["Wicketkeepers", "Wicketkeeper"],
-  ["All-rounders", "All-rounder"],
-  ["Bowlers", "Bowler"],
-];
 
 export default function Squad() {
   return (
     <section aria-label="Current Squad" className={s.team}>
+      <div aria-hidden="true" className={s.light} />
       <div className={s.teamPhoto}>
-        <Image src="/redgold.jpg" alt="Virat Kohli walking out in red and gold, bat in hand, under an evening sky" fill sizes="(max-width: 900px) 100vw, 44vw" quality={92} />
+        <Image src="/redgold.jpg" alt="Virat Kohli walking out in red and gold, bat in hand, under an evening sky" fill sizes="(max-width: 900px) 100vw, 60vw" quality={92} />
       </div>
+      <p aria-hidden="true" className={s.word}>
+        bengaluru
+      </p>
       <div className={s.teamText}>
         <h2>The squad</h2>
-        <div className={s.squad}>
-        {GROUPS.map(([title, role]) => (
-          <div key={role}>
-            <h3>{title}</h3>
-            <ul>
-              {SQUAD.filter((p) => p.role === role).map((p) => (
-                <li key={p.name}>
-                  {p.name}
-                  {p.captain && <small>Captain</small>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-        </div>
+        <ol className={s.squad}>
+          {SQUAD.map((p) => (
+            <li key={p.name}>
+              <strong>{p.name}</strong>
+              <span data-role={p.role}>{p.captain ? "Captain" : p.role}</span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

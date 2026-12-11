@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LEGENDS } from "@/lib/legends";
+import { degreesAt, runsAt, sixesAt, wicketsAt } from "./ball/counts";
+import { launch, whenQuiet } from "./stage/launch";
 import { band, runFilm, show } from "@/lib/film";
 import f from "./Legends.module.css";
 import s from "./sections.module.css";
@@ -40,11 +42,10 @@ const MOMENTS = [
 
 export default function Legends() {
   const film = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const holder = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const counts = useRef<(HTMLSpanElement | null)[]>([]);
   const [still, setStill] = useState(false);
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -53,28 +54,12 @@ export default function Legends() {
     }
     let dead = false;
     let stop = () => {};
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-anek");
-    const pause = () => new Promise((r) => setTimeout(r, 60));
 
-    const build = async () => {
-      const [{ createMoments, sixesAt, degreesAt, wicketsAt, runsAt }] = await Promise.all([
-        import("./ball/moments"),
-        document.fonts.load(`800 40px ${family}`, "18"),
-      ]);
-      const el = film.current;
-      const cv = canvas.current;
-      if (dead || !el || !cv) return;
-      const scene = await createMoments(cv, window.innerWidth < 768);
-      if (dead) return scene.dispose();
-      stop = scene.dispose;
-      // a frame from each act, one at a time, so nothing compiles mid-scroll
-      scene.resize(cv.clientWidth, cv.clientHeight);
-      await scene.warm();
-      for (const p of [0.15, 0.4, 0.66, 0.72, 0.9]) {
-        await pause();
-        if (dead) return;
-        scene.render({ p, time: 0, mx: 0, my: 0 });
-      }
+    const build = async (urgent: boolean) => {
+      const el = film.current!;
+      let begin = () => {};
+      const reel = await launch(holder.current!, f.canvas, { kind: "moments", small: window.innerWidth < 768 }, (n) => ("ready" in n ? begin() : !dead && setStill(true)), urgent);
+      if (dead) return reel.close();
 
       const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
       const move = (e: PointerEvent) => {
@@ -83,60 +68,43 @@ export default function Legends() {
         mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
       };
       window.addEventListener("pointermove", move);
-      const t0 = performance.now();
       const count = [
         (p: number) => Math.floor(sixesAt(p) + 0.001),
         (p: number) => Math.round(degreesAt(p)),
         (p: number) => Math.floor(wicketsAt(p) + 0.001),
         (p: number) => Math.round(runsAt(p)),
       ];
-      const halt = runFilm(el, cv, scene, (p, now) => {
-        mouse.x += (mouse.tx - mouse.x) * 0.04;
-        mouse.y += (mouse.ty - mouse.y) * 0.04;
-        scene.render({ p, time: (now - t0) / 1000, mx: mouse.x, my: mouse.y });
-        MOMENTS.forEach((m, i) => {
-          const [a, b, c, d] = m.when;
-          show(items.current[i], band(p, a, b, c, d), 24);
-          const n = counts.current[i];
-          const v = String(count[i](p));
-          if (n && n.textContent !== v) n.textContent = v;
+      let halt = () => {};
+      begin = () => {
+        if (dead) return;
+        const t0 = performance.now();
+        halt = runFilm(el, (p, now) => {
+          mouse.x += (mouse.tx - mouse.x) * 0.04;
+          mouse.y += (mouse.ty - mouse.y) * 0.04;
+          reel.send({ shot: { p, time: (now - t0) / 1000, mx: mouse.x, my: mouse.y } });
+          MOMENTS.forEach((m, i) => {
+            const [a, b, c, d] = m.when;
+            show(items.current[i], band(p, a, b, c, d), 24);
+            const n = counts.current[i];
+            const v = String(count[i](p));
+            if (n && n.textContent !== v) n.textContent = v;
+          });
         });
-      });
-      setReady(true);
+        reel.canvas.dataset.ready = "true";
+      };
       stop = () => {
         halt();
         window.removeEventListener("pointermove", move);
-        scene.dispose();
+        reel.close();
       };
     };
 
-    // Setting up costs the graphics card a busy second, so spend it while the
+    // It takes the graphics card a busy second to set up, so spend that while the
     // reader is holding still; or at the latest, when the film is close.
-    let begun = false;
-    let scrolled = performance.now();
-    const onScroll = () => (scrolled = performance.now());
-    const begin = () => {
-      if (begun) return;
-      begun = true;
-      near.disconnect();
-      clearInterval(quiet);
-      window.removeEventListener("scroll", onScroll);
-      build().catch(() => !dead && setStill(true));
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    const t = performance.now();
-    const quiet = setInterval(() => {
-      const now = performance.now();
-      if (now - t > 2600 && now - scrolled > 500) begin();
-    }, 150);
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && begin(), { rootMargin: "120% 0px" });
-    if (film.current) near.observe(film.current);
-
+    const calm = whenQuiet(film.current!, 1500, "120% 0px", (close) => void build(close).catch(() => !dead && setStill(true)));
     return () => {
       dead = true;
-      near.disconnect();
-      clearInterval(quiet);
-      window.removeEventListener("scroll", onScroll);
+      calm();
       stop();
     };
   }, []);
@@ -146,7 +114,7 @@ export default function Legends() {
       <h2 className="sr-only">Legends</h2>
       <div ref={film} className={still ? f.static : f.film}>
         <div className={f.stage}>
-          {!still && <canvas ref={canvas} data-ready={ready} aria-hidden="true" className={f.canvas} />}
+          {!still && <div ref={holder} />}
           <ol className={f.moments}>
             {MOMENTS.map((m, i) => (
               <li

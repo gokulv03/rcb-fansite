@@ -24,7 +24,7 @@ export const anek = () => getComputedStyle(document.documentElement).getProperty
 
 let clay: HTMLCanvasElement | null = null;
 
-/** Baked clay, worn and cracked. Slow to bake, so both films share one. */
+/** Baked clay, worn and cracked. Slow to bake, so it is kept. */
 export function clayTexture() {
   if (clay) {
     const again = new THREE.CanvasTexture(clay);
@@ -40,6 +40,11 @@ export function clayTexture() {
       const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
       return v - Math.floor(v);
     };
+    // the same few thousand corners are asked for forty-odd million times: look them up
+    const S = 512;
+    const grid = new Float64Array(S * S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) grid[y * S + x] = rnd(x - 4, y - 4);
+    const at = (x: number, y: number) => grid[(y + 4) * S + x + 4];
     const noise = (x: number, y: number) => {
       const xi = Math.floor(x);
       const yi = Math.floor(y);
@@ -47,7 +52,7 @@ export function clayTexture() {
       const fy = y - yi;
       const u = fx * fx * (3 - 2 * fx);
       const v = fy * fy * (3 - 2 * fy);
-      return lerp(lerp(rnd(xi, yi), rnd(xi + 1, yi), u), lerp(rnd(xi, yi + 1), rnd(xi + 1, yi + 1), u), v);
+      return lerp(lerp(at(xi, yi), at(xi + 1, yi), u), lerp(at(xi, yi + 1), at(xi + 1, yi + 1), u), v);
     };
     const img = g.createImageData(W, H);
     for (let y = 0; y < H; y++)
@@ -61,7 +66,7 @@ export function clayTexture() {
           for (let i = -1; i <= 1; i++) {
             const cx = Math.floor(wx) + i;
             const cy = Math.floor(wy) + j;
-            const d = Math.hypot(cx + rnd(cx, cy) - wx, cy + rnd(cy + 7, cx) - wy);
+            const d = Math.hypot(cx + at(cx, cy) - wx, cy + at(cy + 7, cx) - wy);
             if (d < d1) {
               d2 = d1;
               d1 = d;

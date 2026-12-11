@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Namde</title>
+  <style>
+    @font-face { font-family: Anek; src: url(anek-latin.woff2); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0000-00FF; }
+    @font-face { font-family: Anek; src: url(anek-kannada.woff2); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+0C80-0CFF, U+200C-200D; }
+    :root { --font-anek: Anek; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #030303; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    body::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(120% 95% at 50% 40%, transparent 52%, rgba(3, 3, 3, 0.82)); }
+  </style>
+  <canvas></canvas>
+  <script src="wallpaper.js"></script>
+</html>

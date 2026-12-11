@@ -8,7 +8,14 @@
   --soft: #9d968c; /* 6.7:1 on --bg */
   --foil: #d3a860; /* the gold pressed into the ball */
   --line: rgba(236, 231, 223, 0.13);
+  --dock: 0px; /* room kept clear for the phone dock */
   --gutter: max(1.5rem, 4vw, calc((100vw - 1760px) / 2));
+}
+
+@media (max-width: 767px) {
+  :root {
+    --dock: 5rem;
+  }
 }
 
 html,

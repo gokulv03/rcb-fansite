@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- One small exe. .NET Framework 4.8 and WebView2 both ship with Windows 11
+       (and with any up-to-date Windows 10), so neither is bundled. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Namde</AssemblyName>
+    <RootNamespace>Namde</RootNamespace>
+    <Product>Namde</Product>
+    <AssemblyTitle>Namde, a match ball for your desktop</AssemblyTitle>
+    <Company>A fan-made project, not affiliated with RCB</Company>
+    <Version>1.0.0</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <ApplicationIcon>namde.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>none</DebugType>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" ExcludeAssets="all" GeneratePathProperty="true" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="Microsoft.Web.WebView2.Core">
+      <HintPath>$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\lib\net462\Microsoft.Web.WebView2.Core.dll" LogicalName="lib/Microsoft.Web.WebView2.Core.dll" />
+    <EmbeddedResource Include="$(PkgMicrosoft_Web_WebView2)\runtimes\win-x64\native\WebView2Loader.dll" LogicalName="lib/WebView2Loader.dll" />
+    <EmbeddedResource Include="props\*" LogicalName="props/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="ball\*" LogicalName="ball/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\wallpaper\index.html;..\wallpaper\wallpaper.js;..\wallpaper\*.woff2" LogicalName="web/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="namde.ico" LogicalName="namde.ico" />
+    <Resource Include="NamdeText.ttf;NamdeStamp.ttf" />
+  </ItemGroup>
+</Project>
