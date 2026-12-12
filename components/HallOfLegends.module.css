@@ -1,0 +1,96 @@
+/* Horizontal, drag-scrollable row with no visible scrollbar. */
+.row {
+  display: flex;
+  gap: 1.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 1rem 0 2rem;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge/IE */
+  cursor: grab;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.row::-webkit-scrollbar {
+  display: none; /* WebKit */
+}
+.row.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+/* Pinned pan: GSAP translates this track, so it must not also be its own
+   scroll container. Overflow visible and snapping off, or the browser and
+   GSAP each try to own the horizontal axis. */
+.row.panned {
+  overflow: visible;
+  scroll-snap-type: none;
+  cursor: default;
+  width: max-content;
+}
+
+/* Each card lives in its own perspective "scene".
+   Sized as a page panel rather than a thumbnail: large enough to carry the
+   jersey watermark and the name at real scale, and wide enough collectively
+   that the pinned pan has meaningful distance to travel. At the old 264px
+   the five cards barely exceeded the viewport, so pinning the screen bought
+   under 200px of movement. */
+.scene {
+  flex: 0 0 auto;
+  width: 360px;
+  height: 440px;
+  perspective: 1400px;
+  scroll-snap-align: center;
+}
+@media (max-width: 1023px) {
+  .scene {
+    width: 264px;
+    height: 366px;
+  }
+}
+
+/* The flipping element. Pure CSS 3D flip on hover (and keyboard focus). */
+.card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+.scene:hover .card,
+.scene:focus-visible .card,
+.card:focus-visible {
+  transform: rotateY(180deg);
+}
+
+/* While actively dragging the row, suppress hover flips so cards stay put. */
+.row.dragging .card {
+  transform: none !important;
+  transition: none;
+}
+
+/* Panel faces, not cards. Hard corners and a heavy ink edge so the
+   gallery matches the angular geometry the hero and gutters establish. */
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  border: 3px solid #0c0a09;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

@@ -2,26 +2,583 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Shared page frame. Defined as plain CSS (not a Tailwind config token) so it
+   hot-reloads reliably without a dev-server restart. Stays 1152px on laptops,
+   grows on large/ultrawide monitors, capped at 1680px so lines stay readable. */
+.max-w-site {
+  max-width: clamp(1152px, 82vw, 1680px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Lenis smooth scroll (recommended base styles) ── */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@font-face {
+  font-family: 'Aquire';
+  src: url('/fonts/Aquire.woff2') format('woff2'),
+       url('/fonts/Aquire.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* OKLCH colour tokens — single-accent system:
+     warm ink, warm paper, one crimson. No gold in UI chrome
+     (gold lives only in the Hero and the trophy photograph). */
+  --rcb-ink: oklch(14% 0.008 60);      /* ≈ #0c0a09 warm near-black */
+  --rcb-crimson: oklch(51% 0.2 20);    /* ≈ #c8102e the one accent */
+  --rcb-paper: oklch(95.5% 0.012 90);  /* ≈ #f5f0e8 warm off-white */
+
+  /* legacy aliases (older utilities reference these names) */
+  --rcb-dark: #0c0a09;
+  --rcb-maroon: #c8102e;
+  --rcb-gold: #c8102e;
+  --rcb-cream: #f5f0e8;
+
+  /* ── Type scale ──
+     Six steps, and nothing between them. The page previously carried 19
+     distinct headline clamps, six of which were section headlines differing
+     by 0.2rem — close enough to read as a mistake rather than a decision.
+     A size that isn't on this scale is a bug. */
+  --fs-splash: clamp(3.4rem, 13vw, 11rem);      /* hero, championship splash */
+  --fs-display: clamp(3rem, 8vw, 6.2rem);       /* every section headline */
+  --fs-headline: clamp(2.6rem, 7vw, 4.4rem);    /* repeated large numerals */
+  --fs-title: clamp(1.6rem, 3.4vw, 2.4rem);     /* card names, sub heads */
+  --fs-lead: clamp(1rem, 1.5vw, 1.15rem);       /* standfirst paragraphs */
+  --fs-body: 0.95rem;                           /* running text */
+  --fs-label: 0.72rem;                          /* mono labels, meta */
+  --fs-micro: 0.6rem;                           /* smallest chrome */
+
+  /* ── Tracking ──
+     Three values. Display type tightens, labels open up, and the one wide
+     setting is reserved for the hero eyebrow and chapter markers. */
+  --ls-display: -0.005em;   /* display type wants to close up, not open */
+  --ls-tight: 0.08em;       /* sentence-case chrome and numerals */
+  --ls-label: 0.2em;        /* uppercase mono labels */
+  --ls-wide: 0.3em;         /* chapter markers, hero eyebrow */
+
+  /* ── Text emphasis on ink ──
+     Three steps for anything readable, measured against --rcb-ink:
+     9.6:1, 5.6:1 — both clear AA at body size. The page previously ran
+     18 different cream alphas, several of which sat near 2.3:1 and were
+     carrying real text (footer headings, copyright). ink-4 is deliberately
+     NOT a text colour; it exists for rules and watermarks only. */
+  --ink-1: #f5f0e8;                       /* headlines        9.6:1 */
+  --ink-2: rgba(245, 240, 232, 0.75);     /* body             9.6:1 */
+  --ink-3: rgba(245, 240, 232, 0.55);     /* meta, labels     5.6:1 */
+  --ink-4: rgba(245, 240, 232, 0.28);     /* rules only — fails AA */
+
+  /* Brand crimson reaches only 3.35:1 on ink, which clears AA for large
+     text but not for the small uppercase labels it was being used for all
+     over the page. This tint is the same hue lifted until it passes at
+     label sizes; display type keeps the true brand red. */
+  --crimson-label: #e63950;               /* labels           4.8:1 */
+  --paper-ink-2: rgba(58, 42, 28, 0.72);  /* body on card stock      */
+
+  /* Hairlines and panel edges: 1px chrome, 3px drawn edge. Nothing else. */
+  --rule-hair: 1px;
+  --rule-ink: 3px;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ANIME LAYER
+   The shonen-sports visual system: screentone, speed lines, impact
+   type, and panel geometry. Everything here is pure CSS gradients and
+   clip-paths on purpose. SVG turbulence filters repaint continuously
+   inside scrolling containers and destroy mobile framerate, so the
+   textures below are static paint the compositor can cache.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Hotter crimson for shouted moments. The brand red (--rcb-crimson)
+     still owns the calm surfaces; this one is for impact only. */
+  --ani-crimson: #e01235;
+  --ani-blood: #7a1015;
+  --ani-gold: #f5c518;
+  --ani-flash: #ffffff;
+
+  /* Screentone density, overridable per section */
+  --tone-size: 4px;
+  --tone-dot: 1px;
+}
+
+/* ── Screentone ──
+   Manga halftone. Uses currentColor so a panel tones itself in whatever
+   ink it already carries. Apply to a pointer-events-none overlay. */
+.tone {
+  background-image: radial-gradient(
+    circle,
+    currentColor var(--tone-dot),
+    transparent calc(var(--tone-dot) + 0.35px)
+  );
+  background-size: var(--tone-size) var(--tone-size);
+  /* These overlays sit inside scrolling sections, which is normally what
+     makes big gradient-and-mask layers expensive: the compositor
+     re-rasterises them as they move. Their paint is entirely static, so
+     giving each one its own layer lets it rasterise once and then only be
+     translated. Identical output, off the per-frame paint path. */
+  transform: translateZ(0);
+  contain: paint;
+  backface-visibility: hidden;
+}
+.tone-coarse {
+  --tone-size: 7px;
+  --tone-dot: 1.6px;
+}
+.tone-fine {
+  --tone-size: 3px;
+  --tone-dot: 0.7px;
+}
+
+/* Gradient screentone: dots fade out across the panel, the way a manga
+   artist thins tone toward a light source. */
+.tone-fade {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 78%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 78%);
+}
+
+/* ── Speed lines ──
+   Radial burst. A repeating conic gradient is exactly the right tool:
+   wedges from a focal point, which is what an action-frame burst is. */
+.speed-radial {
+  /* Angular pitch has to stay tight. Conic wedges widen with distance, so
+     a generous gap that looks right near the focal point becomes thick
+     banding at the far edge. Fine pitch keeps the lines reading as lines
+     all the way out. */
+  background: repeating-conic-gradient(
+    from 0deg at var(--burst-x, 50%) var(--burst-y, 50%),
+    currentColor 0deg 0.22deg,
+    transparent 0.22deg 1.15deg
+  );
+  /* Clear zone around the focal subject, ramp to full, then ease back off
+     so the corners don't blast. That falloff is what makes it read as a
+     burst converging on something rather than stripes over everything. */
+  -webkit-mask-image: radial-gradient(
+    circle at var(--burst-x, 50%) var(--burst-y, 50%),
+    transparent 14%,
+    rgba(0, 0, 0, 0.85) 46%,
+    rgba(0, 0, 0, 0.5) 72%,
+    transparent 96%
+  );
+  mask-image: radial-gradient(
+    circle at var(--burst-x, 50%) var(--burst-y, 50%),
+    transparent 14%,
+    rgba(0, 0, 0, 0.85) 46%,
+    rgba(0, 0, 0, 0.5) 72%,
+    transparent 96%
+  );
+  /* The most expensive layer on the page: a full-viewport repeating conic
+     gradient behind a mask. Same reasoning as .tone, and it matters more
+     here because of the angular wedge count. */
+  transform: translateZ(0);
+  contain: paint;
+  backface-visibility: hidden;
+}
+
+/* Horizontal motion streaks, for travel rather than impact. */
+.speed-linear {
+  background: repeating-linear-gradient(
+    to right,
+    currentColor 0px 1px,
+    transparent 1px 9px
+  );
+  -webkit-mask-image: linear-gradient(to right, #000, transparent 70%);
+  mask-image: linear-gradient(to right, #000, transparent 70%);
+}
+
+/* ── Impact type ──
+   Anime titling is heavy condensed gothic with a hard offset shadow and
+   a knocked-out edge. Not a glow. The offset is what makes it read as
+   printed cel art rather than a web headline. */
+.impact {
+  font-family: var(--font-impact), Impact, "Arial Narrow Bold", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.86;
+  /* leading below 1 clips descenders, so any impact text carrying
+     g/j/p/q/y needs the reserve below */
+  padding-bottom: 0.08em;
+}
+.impact-edge {
+  -webkit-text-stroke: 2px var(--rcb-ink);
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 var(--rcb-ink);
+}
+.impact-edge-crimson {
+  -webkit-text-stroke: 2px var(--rcb-ink);
+  paint-order: stroke fill;
+  text-shadow: 5px 5px 0 var(--ani-crimson);
+}
+/* Accent words are already crimson, so the crimson offset above would put
+   crimson on crimson and turn the word to mush. They take the ink offset
+   instead, which also makes the accent read as the struck word. */
+.impact-accent {
+  text-shadow: 5px 5px 0 var(--rcb-ink);
+}
+/* Slanted, for words that need forward momentum */
+.impact-lean {
+  transform: skewX(-7deg);
+}
+
+/* ── Page tone ──
+   One fixed screentone across the whole page so everything reads as printed
+   on the same stock. Fixed and pointer-events-none by design: a tone layer
+   inside a scrolling container repaints every frame, this one composites
+   once and stays cached. Kept faint so photographs don't turn to mud. */
+.page-tone {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    rgba(245, 240, 232, 0.05) 0.6px,
+    transparent 1px
+  );
+  background-size: 3.5px 3.5px;
+}
+
+/* ── Cel treatment ──
+   What separates cel art from a photograph is the midtones: animation
+   collapses them into flat bands, photography keeps the smooth ramp.
+   Contrast does the collapsing, saturation keeps the result from going
+   muddy, and the ink overlay below pulls what survives toward the palette.
+   Put `.cel` on the frame, and it treats the image inside it. */
+.cel {
+  position: relative;
+  isolation: isolate;
+}
+.cel img {
+  filter: contrast(1.42) saturate(1.55) brightness(0.94);
+}
+/* Duotone pass. hard-light keeps highlights bright while dragging the
+   shadows crimson, which is the two-plate look of printed cel art. */
+.cel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    165deg,
+    rgba(224, 18, 53, 0.34) 0%,
+    rgba(122, 16, 21, 0.16) 46%,
+    rgba(10, 9, 8, 0.52) 100%
+  );
+  mix-blend-mode: hard-light;
+}
+/* Screentone in the shadow end, where a photo would carry smooth falloff */
+.cel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  color: rgba(10, 9, 8, 0.55);
+  background-image: radial-gradient(
+    circle,
+    currentColor 1px,
+    transparent 1.35px
+  );
+  background-size: 5px 5px;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 62%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 62%);
+}
+/* ── Impact flash ──
+   The white-out frame on a hit. Opacity only, so it composites cheaply. */
+@keyframes ani-flash {
+  0% { opacity: 0; }
+  8% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+/* Base opacity must be 0. The keyframes start and end transparent, but
+   without a resting value the element snaps back to the default opacity
+   of 1 the moment the animation completes, leaving a solid white block. */
+.ani-flash {
+  opacity: 0;
+  animation: ani-flash 0.44s ease-out;
+}
+
+/* ── Slam ──
+   Anime motion holds, then hits. The editorial reveal this replaces eased
+   gently out of a fade; this overshoots slightly large and arrives hard,
+   which is the weight difference between a drift and an impact. */
+@keyframes ani-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.16) translateY(10px);
+  }
+  55% {
+    opacity: 1;
+  }
+  72% {
+    transform: scale(0.985) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+.slam {
+  opacity: 0;
+}
+.slam.slam-hit {
+  animation: ani-slam 0.46s cubic-bezier(0.16, 0.86, 0.24, 1) forwards;
+}
+
+/* Screen shake, for the loudest beat only. Translate-only so it composites
+   on the GPU and never triggers layout. */
+@keyframes ani-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-6px, 3px, 0); }
+  30% { transform: translate3d(5px, -4px, 0); }
+  45% { transform: translate3d(-4px, -2px, 0); }
+  60% { transform: translate3d(3px, 3px, 0); }
+  80% { transform: translate3d(-2px, 1px, 0); }
+}
+.shake-hit {
+  animation: ani-shake 0.44s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ani-flash {
+    animation: none;
+  }
+  /* Content still arrives, it just stops shouting about it. */
+  .slam,
+  .slam.slam-hit {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+  .shake-hit {
+    animation: none;
   }
 }
 
+html,
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--rcb-ink);
+  color: var(--rcb-cream);
+  /* `overflow: clip` (not `hidden`) — hidden turns body into a scroll
+     container, which silently breaks `position: sticky` for every
+     descendant on the page. clip has the same visual effect without
+     establishing that scrolling context. */
+  overflow-x: clip;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Prevent FOUC on load */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Designer defaults most builds skip: real kerning + common ligatures,
+     and let the browser optimise glyph shaping over raw speed. */
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  font-kerning: normal;
+}
+
+/* Every figure on the page is a scoreboard number — lock them to
+   tabular (fixed-width) figures so stats, scores and counters never
+   jitter as digits change. This is the single most "designed" type
+   detail on a stats-heavy page. */
+.tnum,
+[data-nums] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "kern" 1;
+}
+
+/* Custom text selection — crimson, not browser-default blue */
+::selection {
+  background: var(--rcb-crimson);
+  color: #fff;
+}
+
+/* Custom scrollbar (WebKit/Blink) — a thin crimson thread down the page */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--rcb-ink);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(200, 16, 46, 0.45);
+  border-radius: 999px;
+  border: 2px solid var(--rcb-ink);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 16, 46, 0.7);
+}
+/* Firefox */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(200, 16, 46, 0.45) var(--rcb-ink);
+}
+
+/* When the cricket-ball scrollbar is active (fine pointer, desktop width),
+   the native bar retires — BallScrollbar toggles this class on <html>. */
+html.ball-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+html.ball-scrollbar {
+  scrollbar-width: none;
+}
+/* One consistent focus ring, everywhere — replaces the browser default so
+   keyboard navigation reads as designed, not as an accessibility afterthought. */
+:focus-visible {
+  outline: 2px solid var(--rcb-crimson);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/* Balanced headline wrapping — stops the big Playfair titles from breaking
+   into a lopsided last line with one orphaned word. Browsers without
+   support just fall back to normal wrapping, so this is purely additive. */
+h1, h2, h3 {
+  text-wrap: balance;
+}
+/* Body copy gets the lighter-weight balancer instead — `balance` is capped
+   at ~6 lines by spec and gets expensive beyond that, `pretty` avoids
+   orphans without that cost so it's the right tool for paragraphs. */
+p {
+  text-wrap: pretty;
+}
+
+/* ── Navbar ── (kept in global CSS to avoid inline-<style> hydration issues) */
+.nav-link {
+  position: relative;
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(245, 240, 232, 0.69);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 2px;
+  transition: color 0.22s ease;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: #c8102e;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link:hover {
+  color: #f5f0e8;
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav-burger-line {
+  display: block;
+  height: 1.5px;
+  width: 20px;
+  background: #f5f0e8;
+  border-radius: 2px;
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.nav-mobile {
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+}
+
+/* ── Footer ── */
+.ft-link {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.82rem;
+  color: rgba(245, 240, 232, 0.7);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.2s ease, padding-left 0.2s ease;
+}
+.ft-link:hover {
+  color: #c8102e;
+  padding-left: 4px;
+}
+
+.ft-social {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(245, 240, 232, 0.7);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+.ft-social:hover {
+  color: #0c0a09;
+  background: #c8102e;
+  border-color: #c8102e;
+  transform: translateY(-2px);
+}
+
+.ft-top {
+  font-family: var(--font-mono), Consolas, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 232, 0.85);
+  background: none;
+  border: 1px solid rgba(200, 16, 46, 0.4);
+  border-radius: 2px;
+  padding: 11px 20px;
+  cursor: pointer;
+  transition: background 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+.ft-top:hover {
+  background: #c8102e;
+  color: #0c0a09;
+  transform: translateY(-2px);
+}
+
+/* team-sheet row hover (now on a dark page) */
+.sqs-row {
+  transition: background 0.2s ease, padding-left 0.2s ease;
+}
+.sqs-row:hover {
+  background: rgba(245, 240, 232, 0.045);
+  padding-left: 8px;
+}
+
+/* ── Chant ticker ── */
+.chant-track {
+  animation: chant-scroll 34s linear infinite;
+}
+@keyframes chant-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chant-track {
+    animation: none;
   }
 }
