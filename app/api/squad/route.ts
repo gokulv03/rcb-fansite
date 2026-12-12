@@ -7,7 +7,11 @@ export const dynamic = "force-dynamic";
 
 /** The squad as it stands. Everyone may read it; the site asks every few seconds during an auction. */
 export async function GET() {
-  return NextResponse.json(await readSquad(), { headers: { "Cache-Control": "no-store" } });
+  try {
+    return NextResponse.json(await readSquad(), { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "The squad could not be read" }, { status: 502 });
+  }
 }
 
 function allowed(req: Request) {
@@ -30,6 +34,10 @@ export async function PUT(req: Request) {
   }
   const squad = check(body);
   if (typeof squad === "string") return NextResponse.json({ error: squad }, { status: 400 });
-  await writeSquad(squad);
+  try {
+    await writeSquad(squad);
+  } catch {
+    return NextResponse.json({ error: "The database did not answer. Nothing was saved; try again." }, { status: 502 });
+  }
   return NextResponse.json(squad);
 }

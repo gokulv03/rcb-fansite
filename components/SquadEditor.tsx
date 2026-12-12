@@ -8,7 +8,7 @@ const STORE = "rcb-squad-key";
 const LABEL: Record<Status, string> = { retained: "Retained", bought: "Bought", released: "Released" };
 
 /** A private page for auction day: sign a player in a few taps, and the site has them seconds later. */
-export default function SquadEditor({ first }: { first: Squad }) {
+export default function SquadEditor({ first, storedIn }: { first: Squad; storedIn: "database" | "file" }) {
   const [squad, setSquad] = useState(first);
   const [key, setKey] = useState("");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -62,7 +62,7 @@ export default function SquadEditor({ first }: { first: Squad }) {
   return (
     <main className={e.page}>
       <header className={e.head}>
-        <p>Private: not linked from the site</p>
+        <p>Private: not linked from the site · saved to the {storedIn === "database" ? "database" : "file on this computer"}</p>
         <h1>Update the squad</h1>
         <label className={e.key}>
           Key

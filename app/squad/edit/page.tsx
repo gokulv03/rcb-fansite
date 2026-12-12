@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { readSquad } from "@/lib/squad-store";
+import { readSquad, storedIn } from "@/lib/squad-store";
 import SquadEditor from "@/components/SquadEditor";
 
 export const metadata: Metadata = {
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  return <SquadEditor first={await readSquad()} />;
+  return <SquadEditor first={await readSquad()} storedIn={storedIn} />;
 }
