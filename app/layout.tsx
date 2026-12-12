@@ -15,7 +15,7 @@ const anek = Anek_Kannada({
 });
 
 export const metadata: Metadata = {
-  title: "Ee Sala Cup Namde - Royal Challengers Bengaluru",
+  title: "Ee Sala Cup Namdu - Royal Challengers Bengaluru",
   description: "This year the cup is ours. A Royal Challengers Bengaluru fan site.",
 };
 

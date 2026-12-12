@@ -13,8 +13,9 @@ export default function Page() {
   return (
     <main id="page-main">
       <Navbar />
-      <Opening />
-      <Home />
+      <Opening>
+        <Home />
+      </Opening>
       <Legends />
       <Squad />
       <Fixtures />

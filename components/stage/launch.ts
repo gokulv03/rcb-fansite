@@ -16,7 +16,7 @@ export interface Font {
 }
 
 /** Everything that is lettered on anything. */
-const TEXT = "EE SALA CUP NAMDE ಈ ಸಲ ಕಪ್ ನಮ್ದೇ BENGALURU CHINNASWAMY HOME BATBOWL RCB seasons days as champions 0123456789:.";
+const TEXT = "EE SALA CUP NAMDU ಈ ಸಲ ಕಪ್ ನಮ್ದು BENGALURU CHINNASWAMY HOME BATBOWL RCB seasons days as champions 0123456789:.";
 
 function webFonts(family: string): Font[] {
   const first = family.split(",")[0].replace(/["']/g, "").trim();

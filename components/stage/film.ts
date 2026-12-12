@@ -65,7 +65,7 @@ export function openFilm({ canvas, film, small }: { canvas: HTMLCanvasElement | 
       scene = d;
       d.resize(...size);
       await d.warm();
-      const at = (p: number) => () => d.render({ p, time: 0, intro: p ? 1 : 0, spinX: 0, spinY: 0, mx: 0, my: 0, land: [0, 0] });
+      const at = (p: number) => () => d.render({ p, time: 0, intro: p ? 9 : 0, spinX: 0, spinY: 0, mx: 0, my: 0, land: [0, 0] });
       for (const p of [0.16, 0.28, 0.37, 0.48, 0.65, 0.84, 0.95]) {
         if (gone) return;
         at(p)();
@@ -78,13 +78,13 @@ export function openFilm({ canvas, film, small }: { canvas: HTMLCanvasElement | 
       scene = m;
       m.resize(...size);
       await m.warm();
-      const at = (p: number) => () => m.render({ p, time: 0, mx: 0, my: 0 });
-      for (const p of [0.15, 0.4, 0.66, 0.72, 0.9]) {
+      const at = (p: number) => () => m.render({ p: Math.max(0, p), time: 0, mx: 0, my: 0, dive: Math.min(1, 1 + p), pitch: [0, 0, 0.2] });
+      for (const p of [-0.6, -0.3, 0.15, 0.4, 0.66, 0.72, 0.9]) {
         if (gone) return;
         at(p)();
         await new Promise((r) => setTimeout(r, 30));
       }
-      settle([at(0.15), at(0.4), at(0.66), at(0.9)]);
+      settle([at(-0.6), at(0.15), at(0.4), at(0.66), at(0.9)]);
     }
     if (gone) return scene.dispose();
     ready = true;

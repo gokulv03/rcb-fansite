@@ -86,7 +86,7 @@ function stampTexture(count?: [string, string]) {
   }
   g.font = `600 128px ${anek}`;
   g.fillText("ಈ ಸಲ ಕಪ್", 512, 372);
-  g.fillText("ನಮ್ದೇ", 512, 520);
+  g.fillText("ನಮ್ದು", 512, 520);
   g.lineWidth = 5;
   g.beginPath();
   g.moveTo(352, 636);

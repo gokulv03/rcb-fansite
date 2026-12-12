@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { makeBall, studio } from "./ball";
 import { lens } from "./lens";
-import { ACTS, RUNS, SIXES, degreesAt, runsAt, sixesAt, within } from "./counts";
+import { ACTS, RUNS, SIXES, degreesAt, diveFov, diveFrom, runsAt, sixesAt, within } from "./counts";
 import { clamp01, lerp, smooth } from "./ground";
 import { ROPE, buildGround, dice, drones, lights } from "./stadium";
 
@@ -128,6 +128,10 @@ export interface Moment {
   time: number;
   mx: number;
   my: number;
+  /** How far down into the ground, before any of it: 0 outside, 1 at the stumps. */
+  dive: number;
+  /** Where the picture of the ground had its pitch: middle, and the radius of the field. */
+  pitch: [x: number, y: number, r: number];
 }
 
 /** Built in short steps: the opening may be playing while this is set up. */
@@ -279,7 +283,14 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
       c = mix(vec3(1.0, 0.8, 0.5), vec3(1.0, 0.62, 0.22), k) * (1.0 + pop * 1.2 + k * 0.5);
       a = on * 0.95; size = mix(5.0, 6.4, k) + pop * 9.0; least = 2.0;`
   );
-  scene.add(gayle.mesh, cheers.pts, round.mesh, real.mesh, ghost.mesh, runs.pts);
+  // the ball where it came down, lit up to be seen from the air
+  const beacon = lights(
+    { position: [new Float32Array(3), 3] },
+    {},
+    "",
+    "c = vec3(1.6, 0.8, 0.34) * (0.9 + 0.1 * sin(uTime * 5.0)); size = 3.4; least = 10.0;"
+  );
+  scene.add(beacon.pts, gayle.mesh, cheers.pts, round.mesh, real.mesh, ghost.mesh, runs.pts);
 
   // ── post
   const film = lens(renderer, scene, camera, 0.3, 0.6, 0.72);
@@ -295,7 +306,7 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
     film.setSize(w, h, dpr);
     camera.aspect = w / h;
     for (const t of [gayle, round, real, ghost]) t.u.uRes.value.set(w * dpr, h * dpr);
-    for (const l of [crowd, lamps, cheers, runs]) l.u.uPx.value = h * dpr;
+    for (const l of [crowd, lamps, cheers, runs, beacon]) l.u.uPx.value = h * dpr;
   };
 
   // p, eye xyz, look xyz, fov
@@ -315,8 +326,9 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
   const eye = new THREE.Vector3();
   const look = new THREE.Vector3();
   const bp = new THREE.Vector3();
+  const from = new THREE.Vector3();
 
-  const render = ({ p, time, mx, my }: Moment) => {
+  const render = ({ p, time, mx, my, dive, pitch }: Moment) => {
     const portrait = w / h < 0.85;
     const [, ex, ey, ez, lx, ly, lz, fov] = path(p);
     eye.set(ex, ey, ez);
@@ -342,6 +354,18 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
       tmp.set(lerp(bp.x + (portrait ? 0 : 0.55), -1.7, ahead), lerp(bp.y - 0.4, 3.4, ahead), lerp(bp.z, 0, ahead));
       look.lerp(tmp, ride);
     }
+    const air = 1 - dive;
+    // it comes up off the pitch as the camera gets there, and is hit
+    const up = smooth(dive, 0.84, 1);
+    const wait = air > 0 || p < 0.001;
+    if (wait) {
+      ball.visible = true;
+      ball.position.set(0.1, lerp(R, 8, up), lerp(-5, 0, up));
+      ball.rotation.set(0.5 + up * 9, 0.5, 0.7);
+      beacon.pts.position.copy(ball.position);
+      beacon.u.uA.value = 1 - smooth(dive, 0.62, 0.82);
+    }
+    beacon.pts.visible = wait;
     const reach = clamp01(eye.length() / 900);
     eye.x += mx * lerp(0.4, 26, reach);
     eye.y -= my * lerp(0.2, 14, reach);
@@ -353,12 +377,32 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
       eye.copy(look).add(tmp);
       eye.y = Math.max(9, eye.y);
     }
-    camera.position.copy(eye);
+    // down from where the picture of the ground was taken, round the bowl, to the stumps
+    let offX = 0;
+    let offY = portrait ? 0.1 : 0.04;
     camera.up.set(0, 1, 0);
+    if (air > 0) {
+      const { at } = diveFrom(dive, pitch[2], portrait);
+      // in over the near stand, then low across the outfield with the far one ahead
+      const el = lerp(0.4, 0.13, smooth(dive, 0.36, 0.74));
+      const az = 0.95 * smooth(dive, 0.3, 0.9);
+      from.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(at);
+      from.z += 100;
+      const in_ = smooth(dive, 0.6, 1);
+      eye.lerp(from, 1 - in_);
+      look.lerp(tmp.set(0, 30 * smooth(dive, 0.36, 0.6), lerp(100, 30, smooth(dive, 0.3, 0.6))), 1 - in_);
+      // and never lose sight of the ball
+      look.lerp(tmp.copy(ball.position).add(from.set(-4, 4, 6)), 0.92 * smooth(dive, 0.5, 0.74) * (1 - smooth(dive, 0.9, 1)));
+      const hold = 1 - smooth(dive, 0.3, 0.85);
+      offX = lerp(offX, -pitch[0] / 2, hold);
+      offY = lerp(offY, pitch[1] / 2, hold);
+      camera.up.set(Math.sin(dive * Math.PI) * 0.16, 1, 0);
+    }
+    camera.position.copy(eye);
     camera.lookAt(look);
-    camera.fov = lerp(fov, 30, ride) * (portrait ? 1.22 : 1);
+    camera.fov = air > 0 ? diveFov(portrait) : lerp(fov, 30, ride) * (portrait ? 1.22 : 1);
     // keep the picture clear of the words at the foot of the frame
-    camera.setViewOffset(w, h, 0, h * (portrait ? 0.1 : 0.04), w, h);
+    camera.setViewOffset(w, h, w * offX, h * offY, w, h);
     camera.updateProjectionMatrix();
 
     gayle.u.uP.value = cheers.u.uP.value = p;
@@ -395,12 +439,14 @@ export async function createMoments(canvas: HTMLCanvasElement, small: boolean) {
     // the rest of the house goes dark for him
     const hush = smooth(p, ACTS.kohli[0] - 0.02, ACTS.kohli[0] + 0.07);
     const dim = lerp(1, 0.42, hush);
-    crowd.u.uA.value = dim;
-    crowd.u.uRoar.value = p < a0 ? sixesAt(p) / SIXES : 0.25;
+    // the house is loud on the way in
+    const loud = 1 - smooth(dive, 0.42, 0.8);
+    crowd.u.uA.value = dim + 1.6 * loud;
+    crowd.u.uRoar.value = p < a0 ? Math.max(sixesAt(p) / SIXES, loud) : 0.25;
     lamps.u.uA.value = lerp(1, 0.14, hush);
     (halos.material as THREE.PointsMaterial).opacity = lerp(0.5, 0.06, hush);
-    field.material.color.setScalar(lerp(1, 0.5, hush));
-    for (const l of [crowd, lamps, cheers, runs]) l.u.uTime.value = time;
+    field.material.color.setScalar(lerp(1, 0.5, hush) + 1.5 * loud);
+    for (const l of [crowd, lamps, cheers, runs, beacon]) l.u.uTime.value = time;
 
     key.intensity = lerp(1.5, 0.9, hush);
     const focus = tmp.set(0, 3, 0).lerp(bp, ride * (hit ? 0 : 1) * 0.999);

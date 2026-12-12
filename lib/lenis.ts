@@ -62,6 +62,7 @@ export function scrollToY(y: number, opts: ScrollOptions = {}) {
 export function scrollToSection(ariaLabel: string, opts: ScrollOptions = {}) {
   const el = document.querySelector(`[aria-label="${ariaLabel}"]`);
   if (!el) return;
-  const y = el.getBoundingClientRect().top + window.scrollY;
+  // a section can ask to be entered further in, with a scroll margin
+  const y = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
   scrollToY(y, opts);
 }

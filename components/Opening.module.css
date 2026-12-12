@@ -1,6 +1,28 @@
 .film {
+  --reel: 1190vh;
   position: relative;
-  height: 1190vh;
+}
+/* the length of scroll the film plays over; the stage stays up after it */
+.reel {
+  display: none;
+}
+.film .reel {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: var(--reel);
+  pointer-events: none;
+}
+.film .over {
+  padding-top: calc(var(--reel) - 100vh);
+  pointer-events: none;
+}
+.film .tail {
+  height: calc((var(--dive) + 1) * 100vh);
+}
+/* the legends did not load: no way down to them */
+.film:has(+ [data-live="false"]) .tail {
+  height: 0;
 }
 .stage {
   position: sticky;
@@ -46,11 +68,32 @@
   pointer-events: none;
   user-select: none;
 }
+.dive {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
 .ground {
   position: relative;
   width: min(100vw, 1000px, 108vh);
   margin-top: 7vh;
   will-change: transform;
+}
+/* where the ball came down, still glowing */
+.ground i {
+  position: absolute;
+  z-index: 1;
+  left: 50.3%;
+  top: 46%;
+  width: 5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, #fff1d6 6%, #ffb35cb0 16%, #ff6a2a40 42%, transparent);
+  mix-blend-mode: screen;
 }
 .ground img {
   width: 100%;
@@ -124,7 +167,7 @@
 
 @media (max-width: 767px) {
   .film {
-    height: 960vh;
+    --reel: 960vh;
   }
   .intro {
     flex-direction: column;

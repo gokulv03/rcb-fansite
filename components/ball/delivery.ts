@@ -63,6 +63,77 @@ function typePlane(lines: string[], width: number, metal = false, W = 2048) {
   return { mesh, mat, height: (width * H) / W };
 }
 
+/**
+ * The name: dark red lacquer with a gold edge, the Kannada small in gold over
+ * it. `sweep` runs a light across it from left to right, 0..1.
+ */
+function namePlane(W = 2048) {
+  const probe = document.createElement("canvas").getContext("2d")!;
+  const font = (px: number, weight = 800) => `${weight} ${px}px ${anek()}`;
+  const fit = (text: string, measure: number, weight?: number) => {
+    probe.font = font(400, weight);
+    probe.fontStretch = "condensed";
+    const m = probe.measureText(text);
+    const k = measure / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    return { text, px: 400 * k, left: m.actualBoundingBoxLeft * k, up: m.actualBoundingBoxAscent * k, down: m.actualBoundingBoxDescent * k, w: measure };
+  };
+  const pad = 24;
+  const kn = fit("ಈ ಸಲ ಕಪ್ ನಮ್ದು", W * 0.34, 600);
+  const main = ["EE SALA CUP", "NAMDU"].map((t) => fit(t, W - pad * 2));
+  const gap = 70;
+  const H = Math.ceil(pad + kn.up + kn.down + 60 + main.reduce((s, l) => s + l.up, 0) + gap + pad);
+  const map = canvasTexture(W, H, (g) => {
+    // bone white, not red: the red belongs to the ball, which has to stand out in front
+    g.fillStyle = "rgba(236, 230, 220, 0.62)";
+    g.font = font(kn.px, 500);
+    g.fontStretch = "condensed";
+    let y = pad + kn.up;
+    g.fillText(kn.text, (W - kn.w) / 2 + kn.left, y);
+    y += kn.down + 60;
+    main.forEach((l, i) => {
+      y += l.up;
+      g.font = font(l.px);
+      g.fontStretch = "condensed";
+      const x = pad + l.left;
+      if (i === 0) {
+        // solid, fading a touch towards its foot
+        const face = g.createLinearGradient(0, y - l.up, 0, y);
+        face.addColorStop(0, "#efeae2");
+        face.addColorStop(1, "#bdb6ab");
+        g.fillStyle = face;
+        g.fillText(l.text, x, y);
+      } else {
+        // NAMDU is drawn as a hairline: stroke twice the width, then cut the inside away,
+        // so only the outer edge is left and the overlaps inside the letters never show
+        g.save();
+        g.lineWidth = 9;
+        g.lineJoin = "round";
+        g.strokeStyle = "#e6e0d6";
+        g.strokeText(l.text, x, y);
+        g.globalCompositeOperation = "destination-out";
+        g.fillStyle = "#000";
+        g.fillText(l.text, x, y);
+        g.restore();
+      }
+      y += gap;
+    });
+  });
+  const sweep = { value: -1 };
+  const mat = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uSweep = sweep;
+    sh.fragmentShader = "uniform float uSweep;\n" + sh.fragmentShader.replace(
+      "#include <map_fragment>",
+      `#include <map_fragment>
+      float sw = vMapUv.x + (1.0 - vMapUv.y) * 0.3 - mix(-0.4, 1.4, uSweep);
+      diffuseColor.rgb *= 0.92 + 0.5 * exp(-sw * sw * 22.0);`
+    );
+  };
+  const width = 10;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, (width * H) / W), mat);
+  return { mesh, mat, height: (width * H) / W, sweep };
+}
+
 /** Particles thrown from a point: position follows from time alone. */
 function burst(n: number, spread: THREE.Vector3, lift: number, size: number, color: string, additive: boolean) {
   const vel = new Float32Array(n * 3);
@@ -268,7 +339,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
   scene.add(crowd);
 
   // ── type that stands in the world
-  const title = typePlane(["EE SALA CUP", "NAMDE"], 10);
+  const title = namePlane();
   title.mesh.position.set(0, START.y, 47);
   const y25 = typePlane(["2025"], 23, true);
   const y26 = typePlane(["2026"], 23, true);
@@ -381,7 +452,11 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     const p = Math.min(1, f.p / BOWLED);
     const c = clamp01((f.p - BOWLED) / (1 - BOWLED));
     const portrait = w / h < 0.85;
-    const arrive = 1 - Math.pow(1 - clamp01(f.intro), 3);
+    // `intro` is seconds since the page was ready: first the name, then the ball comes in to it
+    const named = smooth(f.intro, 0.1, 1.1);
+    const coming = clamp01((f.intro - 1.3) / 1.5);
+    // in from deep, a touch past its mark, and back
+    const arrive = 1 + 2.4 * Math.pow(coming - 1, 3) + 1.4 * Math.pow(coming - 1, 2);
     const go = clamp01((p - T_GO) / (T_HIT - T_GO));
     const u = Math.pow(go, 1.35);
     const tau = clamp01((p - T_HIT) / (1 - T_HIT)) * SLOW;
@@ -395,7 +470,7 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
     if (hit) bp.lerp(climb.start, 1 - Math.pow(1 - tau / SLOW, 2.4));
     else bp.z -= (1 - arrive) * 11;
     ball.position.copy(bp);
-    ball.scale.setScalar(R);
+    ball.scale.setScalar(coming > 0 || p > 0 ? R : 0.0001);
     const leave = smooth(p, 0.06, T_GO + 0.03);
     const hand = 1 - leave;
     ball.rotation.set(
@@ -453,8 +528,10 @@ export function createDelivery(canvas: HTMLCanvasElement, small: boolean) {
       title.mesh.position.x = (-sx * vw) / 2;
       title.mesh.position.y = START.y + 0.1 + (-sy * vh) / 2 + vh * (portrait ? 0.2 : 0);
       const through = smooth(p, 0.15, 0.27);
-      title.mat.opacity = arrive * (1 - through);
-      title.mat.color.setRGB(0.8, 0.74, 0.64).multiplyScalar(1 + through * 0.6);
+      title.mat.opacity = named * (1 - through);
+      title.mat.color.setScalar(1 + through * 0.6);
+      // the ball brings the light in with it
+      title.sweep.value = smooth(coming, 0.05, 1);
       title.mesh.visible = through < 1;
     }
 

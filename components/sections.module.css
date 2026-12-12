@@ -59,15 +59,15 @@
 }
 /* The film has just put the ground down here, and is still lighting this. The
    section begins at the last screen of it, so a link to the seasons lands on it. */
-[data-live="true"] + .seasons {
+[data-live="true"] .seasons {
   margin-top: -100vh;
   padding-top: calc(100vh + clamp(1rem, 4vh, 3rem));
   pointer-events: none;
 }
-[data-live="true"] + .seasons > * {
+[data-live="true"] .seasons > * {
   pointer-events: auto;
 }
-[data-live="true"] + .seasons :is(.model, .light) {
+[data-live="true"] .seasons :is(.model, .light) {
   display: none;
 }
 .model .word {
@@ -359,6 +359,51 @@
 }
 .squad [data-role="Wicketkeeper"] {
   color: #b9c4dd;
+}
+.ledger {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.4rem;
+  margin-top: 1.6rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.ledger span:first-child {
+  color: #e9b667;
+}
+.squad em {
+  margin-left: 0.7rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-size: 0.72rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9b667;
+}
+.squad li[data-new] strong {
+  color: #fff6e6;
+}
+/* a signing that lands while you watch gets a moment of its own */
+.squad li[data-fresh] {
+  animation: signed 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes signed {
+  0% {
+    opacity: 0;
+    transform: translateY(0.8rem);
+    box-shadow: inset 0 -2px 0 #e9b667;
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    box-shadow: inset 0 -1px 0 transparent;
+  }
 }
 
 /* ── Wallpapers ── */

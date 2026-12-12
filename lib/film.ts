@@ -3,7 +3,8 @@
  * every frame worked out from how far through the section you are.
  */
 
-export function runFilm(el: HTMLElement, draw: (p: number, now: number) => void) {
+/** `reel` is the length that plays, if the stage stays up for longer than that. */
+export function runFilm(el: HTMLElement, draw: (p: number, now: number) => void, reel = el) {
   let visible = false;
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
   io.observe(el);
@@ -13,7 +14,7 @@ export function runFilm(el: HTMLElement, draw: (p: number, now: number) => void)
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (!visible) return;
-    const r = el.getBoundingClientRect();
+    const r = reel.getBoundingClientRect();
     const target = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
     p = p < 0 ? target : p + (target - p) * 0.12;
     draw(p, now);

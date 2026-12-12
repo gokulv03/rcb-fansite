@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LEGENDS } from "@/lib/legends";
-import { degreesAt, runsAt, sixesAt, wicketsAt } from "./ball/counts";
+import { DIVE, degreesAt, diveFrom, diveInto, runsAt, sixesAt, wicketsAt } from "./ball/counts";
 import { launch, whenQuiet } from "./stage/launch";
+import { pitch } from "@/lib/pitch";
 import { band, runFilm, show } from "@/lib/film";
 import f from "./Legends.module.css";
 import s from "./sections.module.css";
@@ -42,6 +43,7 @@ const MOMENTS = [
 
 export default function Legends() {
   const film = useRef<HTMLDivElement>(null);
+  const view = useRef<HTMLDivElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const counts = useRef<(HTMLSpanElement | null)[]>([]);
@@ -78,10 +80,19 @@ export default function Legends() {
       begin = () => {
         if (dead) return;
         const t0 = performance.now();
-        halt = runFilm(el, (p, now) => {
+        halt = runFilm(el, (all, now) => {
+          // first the way down into the ground, then the film
+          const H = window.innerHeight;
+          const y = all * (el.offsetHeight / H - 1);
+          const dive = Math.min(1, y / DIVE);
+          const p = Math.max(0, (y - DIVE) / (el.offsetHeight / H - 1 - DIVE));
+          const seen = diveInto(diveFrom(dive, pitch.r, window.innerWidth / H < 0.85).at);
+          view.current!.style.opacity = seen.toFixed(3);
+          view.current!.style.setProperty("--foot", band(dive, 0.7, 1, 2, 3).toFixed(3));
+          view.current!.style.visibility = seen < 0.004 ? "hidden" : "visible";
           mouse.x += (mouse.tx - mouse.x) * 0.04;
           mouse.y += (mouse.ty - mouse.y) * 0.04;
-          reel.send({ shot: { p, time: (now - t0) / 1000, mx: mouse.x, my: mouse.y } });
+          reel.send({ shot: { p, time: (now - t0) / 1000, mx: mouse.x, my: mouse.y, dive, pitch: [pitch.x, pitch.y, pitch.r] } });
           MOMENTS.forEach((m, i) => {
             const [a, b, c, d] = m.when;
             show(items.current[i], band(p, a, b, c, d), 24);
@@ -110,11 +121,15 @@ export default function Legends() {
   }, []);
 
   return (
-    <section aria-label="Hall of Legends">
+    <section aria-label="Hall of Legends" data-live={!still} className={still ? undefined : f.live} style={{ "--dive": DIVE } as React.CSSProperties}>
       <h2 className="sr-only">Legends</h2>
       <div ref={film} className={still ? f.static : f.film}>
         <div className={f.stage}>
-          {!still && <div ref={holder} />}
+          {!still && (
+            <div ref={view} className={f.view}>
+              <div ref={holder} />
+            </div>
+          )}
           <ol className={f.moments}>
             {MOMENTS.map((m, i) => (
               <li

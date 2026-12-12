@@ -1,6 +1,21 @@
+/* Starts over the last of the opening, which is still holding up the picture of
+   the ground. A link to here skips the way down. */
+.live {
+  position: relative;
+  margin-top: calc((var(--dive) + 1) * -100vh);
+  scroll-margin-top: calc(var(--dive) * -100vh);
+}
+[data-live="false"] + .live {
+  margin-top: 0;
+}
 .film {
   position: relative;
-  height: 900vh;
+  height: calc(900vh + var(--dive) * 100vh);
+}
+.view {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
 }
 .stage {
   position: sticky;
@@ -9,14 +24,15 @@
   height: 100dvh;
   overflow: hidden;
 }
-/* no seam where the page turns into the film, or back again; the foot also
-   gives the words something dark to sit on */
-.film .stage::after {
+/* no seam where the film turns back into the page; the foot also gives the
+   words something dark to sit on */
+.view::after {
   content: "";
+  opacity: var(--foot);
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(var(--bg), transparent 20%), linear-gradient(to top, var(--bg) 3%, rgba(10, 9, 9, 0.62) 22%, transparent 44%);
+  background: linear-gradient(to top, var(--bg) 3%, rgba(10, 9, 9, 0.62) 22%, transparent 44%);
 }
 .canvas {
   position: absolute;
@@ -76,7 +92,7 @@
 
 @media (max-width: 767px) {
   .film {
-    height: 720vh;
+    height: calc(720vh + var(--dive) * 100vh);
   }
   .film .moments li {
     flex-direction: column-reverse;
