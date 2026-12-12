@@ -1,0 +1,33 @@
+{
+  "season": 2027,
+  "auction": { "date": "2026-12-16", "place": "Goa", "purse": 14.15, "slots": 5, "overseas": 1 },
+  "updated": "2026-12-12T00:00:00.000Z",
+  "players": [
+    { "name": "Rajat Patidar", "role": "Batter", "captain": true, "status": "retained" },
+    { "name": "Virat Kohli", "role": "Batter", "status": "retained" },
+    { "name": "Phil Salt", "role": "Wicketkeeper", "overseas": true, "status": "retained" },
+    { "name": "Devdutt Padikkal", "role": "Batter", "status": "retained" },
+    { "name": "Tim David", "role": "Batter", "overseas": true, "status": "retained" },
+    { "name": "Jordan Cox", "role": "Wicketkeeper", "overseas": true, "status": "retained" },
+    { "name": "Jitesh Sharma", "role": "Wicketkeeper", "status": "retained" },
+    { "name": "Venkatesh Iyer", "role": "All-rounder", "status": "retained" },
+    { "name": "Krunal Pandya", "role": "All-rounder", "status": "retained" },
+    { "name": "Romario Shepherd", "role": "All-rounder", "overseas": true, "status": "retained" },
+    { "name": "Kanishk Chouhan", "role": "All-rounder", "status": "retained" },
+    { "name": "Josh Hazlewood", "role": "Bowler", "overseas": true, "status": "retained" },
+    { "name": "Bhuvneshwar Kumar", "role": "Bowler", "status": "retained" },
+    { "name": "Jacob Duffy", "role": "Bowler", "overseas": true, "status": "retained" },
+    { "name": "Nuwan Thushara", "role": "Bowler", "overseas": true, "status": "retained" },
+    { "name": "Yash Dayal", "role": "Bowler", "status": "retained" },
+    { "name": "Rasikh Salam", "role": "Bowler", "status": "retained" },
+    { "name": "Suyash Sharma", "role": "Bowler", "status": "retained" },
+    { "name": "Vicky Ostwal", "role": "Bowler", "status": "retained" },
+    { "name": "Abhinandan Singh", "role": "Bowler", "status": "retained" },
+    { "name": "Jacob Bethell", "role": "All-rounder", "overseas": true, "status": "released" },
+    { "name": "Mangesh Yadav", "role": "Bowler", "status": "released" },
+    { "name": "Richard Gleeson", "role": "Bowler", "overseas": true, "status": "released" },
+    { "name": "Swapnil Singh", "role": "All-rounder", "status": "released" },
+    { "name": "Satvik Deswal", "role": "All-rounder", "status": "released" },
+    { "name": "Vihaan Malhotra", "role": "Batter", "status": "released" }
+  ]
+}

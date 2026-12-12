@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { SQUAD } from "@/lib/squad";
+import { readSquad } from "@/lib/squad-store";
+import SquadList from "./SquadList";
 import s from "./sections.module.css";
 
-export default function Squad() {
+export default async function Squad() {
+  const squad = await readSquad();
   return (
     <section aria-label="Current Squad" className={s.team}>
       <div aria-hidden="true" className={s.light} />
@@ -14,14 +16,7 @@ export default function Squad() {
       </p>
       <div className={s.teamText}>
         <h2>The squad</h2>
-        <ol className={s.squad}>
-          {SQUAD.map((p) => (
-            <li key={p.name}>
-              <strong>{p.name}</strong>
-              <span data-role={p.role}>{p.captain ? "Captain" : p.role}</span>
-            </li>
-          ))}
-        </ol>
+        <SquadList first={squad} />
       </div>
     </section>
   );
